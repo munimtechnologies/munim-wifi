@@ -1,20 +1,36 @@
 import { Platform } from 'react-native'
 import { File, Paths } from 'expo-file-system'
 import {
+  addWifiDirectListener,
   addWifiStateListener,
+  connectWifiAwarePeer,
+  createWifiDirectGroup,
+  discoverWifiDirectPeers,
   getCurrentNetwork,
   getIPAddresses,
   getNetworkDiagnostics,
   getScanThrottleStatus,
+  getWifiAccessories,
+  getWifiAwarePairedDevices,
+  getWifiAwareStatus,
   getWifiCapabilityStatus,
+  getWifiDirectPeers,
+  getWifiFeatures,
   isInternetReachable,
   isLocalNetworkPermissionError,
+  isWifiAccessorySetupSupported,
   isWifiEnabled,
+  publishWifiAwareService,
   rangeToAccessPoints,
   requestLocalNetworkPermission,
+  requestMultiInternetNetwork,
   requestWifiPermission,
   scanNetworks,
+  sendWifiAwareMessage,
   startServiceDiscovery,
+  stopWifiAwareSession,
+  subscribeToWifiAwareService,
+  type WifiAwareEvent,
   type CurrentNetworkInfo,
   type DiscoveredService,
   type PermissionState,
@@ -36,6 +52,9 @@ export interface SelfTestReport {
   total: number
   checks: SelfTestCheck[]
 }
+
+/** Declared for both roles by the config plugin options in app.json. */
+const AWARE_SERVICE = '_munimdemo._tcp'
 
 export const SELF_TEST_FILE = 'munim-wifi-selftest.json'
 
@@ -253,9 +272,11 @@ export async function runSelfTest(
   await check('network diagnostics', async () => {
     const diagnostics = await getNetworkDiagnostics()
     return [
-      diagnostics.state === 'available',
+      diagnostics.state === 'available' && (diagnostics.transports?.length ?? 0) > 0,
       `state=${diagnostics.state} validated=${diagnostics.validated} metered=${diagnostics.metered} ` +
-        `if=${diagnostics.linkProperties?.interfaceName ?? '-'}`,
+        `if=${diagnostics.linkProperties?.interfaceName ?? '-'} transports=${diagnostics.transports?.join('+')} ` +
+        `signal=${diagnostics.signalStrength ?? '-'} down=${diagnostics.downstreamBandwidthKbps ?? '-'} kbps ` +
+        `constrained=${diagnostics.bandwidthConstrained ?? '-'}`,
     ]
   })
 
@@ -393,6 +414,108 @@ export async function runSelfTest(
       const blocked = isLocalNetworkPermissionError(error)
       return [false, `${target} -> ${blocked ? 'LOCAL NETWORK PERMISSION DENIED: ' : ''}${describe(error)}`]
     }
+  })
+
+  await check('Wi-Fi features', async () => {
+    const features = await getWifiFeatures()
+    return [
+      android ? features.available && features.supportedBandsGhz.length > 0 : !features.available,
+      `available=${features.available} standards=${features.supportedStandards.join(',')} ` +
+        `bands=${features.supportedBandsGhz.join(',')} wpa3=${features.wpa3Personal ?? '-'} ` +
+        `multiInternet=${features.multiInternet ?? '-'} localOnly=${features.localOnlyConcurrency ?? '-'}`,
+    ]
+  })
+
+  let awareReady = false
+  await check('Wi-Fi Aware status', async () => {
+    const [status, capability, paired] = await Promise.all([
+      getWifiAwareStatus(),
+      getWifiCapabilityStatus(),
+      getWifiAwarePairedDevices(),
+    ])
+    awareReady = status.available
+    // The plugin declares the demo service; the other platform has no declarations.
+    const declared = android || !status.supported || status.declaredPublishServices?.includes(AWARE_SERVICE) === true
+    return [
+      status.supported === (capability.wifiAware === 'supported') && declared,
+      `supported=${status.supported} available=${status.available} pairing=${status.pairingSupported} ` +
+        `publish=${status.maxPublishSessions ?? '-'} subscribe=${status.maxSubscribeSessions ?? '-'} ` +
+        `connections=${status.maxConnections ?? '-'} declared=${status.declaredPublishServices?.join(',') ?? '-'} ` +
+        `paired=${paired.length} ${status.message ?? ''}`,
+    ]
+  })
+
+  for (const role of ['publish', 'subscribe'] as const) {
+    await check(`Wi-Fi Aware ${role} session`, async () => {
+      const events: WifiAwareEvent[] = []
+      const onEvent = (event: WifiAwareEvent) => events.push(event)
+      const outcome = await withTimeout(
+        role === 'publish'
+          ? publishWifiAwareService({ serviceName: AWARE_SERVICE, acceptConnections: true }, onEvent)
+          : subscribeToWifiAwareService({ serviceName: AWARE_SERVICE }, onEvent),
+        25_000,
+        `Wi-Fi Aware ${role}`
+      )
+      if (outcome.status !== 'success' || !outcome.id) {
+        // An unpaired iOS device may be refused with a reason; no radio means 'unsupported'.
+        const expected = awareReady ? ['unavailable'] : ['unsupported', 'unavailable']
+        return [expected.includes(outcome.status), `status=${outcome.status} ${outcome.message ?? ''}`]
+      }
+      await wait(1500)
+      const stopped = await stopWifiAwareSession(outcome.id)
+      await wait(300)
+      const ended = events.filter((event) => event.type === 'sessionEnded').length
+      return [
+        stopped.status === 'success' && ended === 1,
+        `started, stopped=${stopped.status}, events=${events.map((event) => event.type).join(',')}`,
+      ]
+    })
+  }
+
+  await check('Wi-Fi Aware explains bad requests', async () => {
+    const message = await sendWifiAwareMessage('gone', 'peer-1', 'hello')
+    const connection = await connectWifiAwarePeer('gone', 'peer-1')
+    const undeclared = await publishWifiAwareService({ serviceName: '_undeclared._tcp', ttlSeconds: 1 }, () => {})
+    if (undeclared.id) await stopWifiAwareSession(undeclared.id)
+    return [
+      message.status !== 'success' &&
+        connection.status !== 'success' &&
+        (android || undeclared.status !== 'success'),
+      `message=${message.status} connect=${connection.status} undeclared=${undeclared.status} (${undeclared.message ?? ''})`,
+    ]
+  })
+
+  await check('Wi-Fi Direct', async () => {
+    const capability = (await getWifiCapabilityStatus()).wifiDirect
+    const unsubscribe = addWifiDirectListener(() => {})
+    const discovery = await discoverWifiDirectPeers()
+    const peers = await getWifiDirectPeers()
+    unsubscribe?.()
+    if (capability !== 'supported') {
+      const group = await createWifiDirectGroup()
+      return [
+        unsubscribe === null && discovery.status === 'unsupported' && group.status === 'unsupported',
+        `capability=${capability} discover=${discovery.status} group=${group.status}`,
+      ]
+    }
+    return [
+      unsubscribe !== null && discovery.status === 'success',
+      `discover=${discovery.status} ${discovery.message ?? ''} peers=${peers.length}`,
+    ]
+  })
+
+  await check('Wi-Fi accessories', async () => {
+    const supported = isWifiAccessorySetupSupported()
+    const accessories = await withTimeout(getWifiAccessories(), 10_000, 'AccessorySetupKit activation')
+    const expected = !android && Number.parseInt(String(Platform.Version), 10) >= 18
+    return [supported === expected, `supported=${supported} accessories=${accessories.length}`]
+  })
+
+  await check('second internet network', async () => {
+    const mode = (await getWifiFeatures()).multiInternet ?? 'unsupported'
+    if (mode !== 'unsupported') return [true, `device supports ${mode}; not started by the self-test`]
+    const outcome = await requestMultiInternetNetwork({ bandGhz: 5 })
+    return [outcome.status !== 'connected', `status=${outcome.status} ${outcome.message ?? ''}`]
   })
 
   await wait(0)
