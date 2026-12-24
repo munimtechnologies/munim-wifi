@@ -37,12 +37,20 @@ namespace margelo::nitro::munimwifi { struct SuggestionOutcome; }
 namespace margelo::nitro::munimwifi { struct NativeNetworkSuggestionOptions; }
 // Forward declaration of `SuggestionConnectionEvent` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct SuggestionConnectionEvent; }
+// Forward declaration of `SuggestionApprovalStatus` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class SuggestionApprovalStatus; }
+// Forward declaration of `MultiInternetOptions` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct MultiInternetOptions; }
 // Forward declaration of `HotspotOutcome` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct HotspotOutcome; }
+// Forward declaration of `HotspotOptions` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct HotspotOptions; }
 // Forward declaration of `IPAddressInfo` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct IPAddressInfo; }
 // Forward declaration of `WifiCapabilityStatus` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct WifiCapabilityStatus; }
+// Forward declaration of `WifiFeatures` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiFeatures; }
 // Forward declaration of `ScanThrottleStatus` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct ScanThrottleStatus; }
 // Forward declaration of `RttRangingOutcome` to properly resolve imports.
@@ -81,9 +89,13 @@ namespace margelo::nitro::munimwifi { enum class PermissionState; }
 #include "SuggestionOutcome.hpp"
 #include "NativeNetworkSuggestionOptions.hpp"
 #include "SuggestionConnectionEvent.hpp"
+#include "SuggestionApprovalStatus.hpp"
+#include "MultiInternetOptions.hpp"
 #include "HotspotOutcome.hpp"
+#include "HotspotOptions.hpp"
 #include "IPAddressInfo.hpp"
 #include "WifiCapabilityStatus.hpp"
+#include "WifiFeatures.hpp"
 #include "ScanThrottleStatus.hpp"
 #include "RttRangingOutcome.hpp"
 #include "RttRangingOptions.hpp"
@@ -148,12 +160,18 @@ namespace margelo::nitro::munimwifi {
       virtual std::shared_ptr<Promise<SuggestionOutcome>> getNetworkSuggestionStatus(const NativeNetworkSuggestionOptions& options) = 0;
       virtual bool startSuggestionConnectionListener(const std::function<void(const SuggestionConnectionEvent& /* event */)>& onEvent) = 0;
       virtual void stopSuggestionConnectionListener() = 0;
+      virtual bool startSuggestionApprovalListener(const std::function<void(SuggestionApprovalStatus /* status */)>& onStatus) = 0;
+      virtual void stopSuggestionApprovalListener() = 0;
+      virtual std::shared_ptr<Promise<ConnectionOutcome>> requestMultiInternetNetwork(const MultiInternetOptions& options) = 0;
+      virtual std::shared_ptr<Promise<ConnectionOutcome>> provisionWithEasyConnect(const std::string& uri) = 0;
       virtual std::shared_ptr<Promise<HotspotOutcome>> startLocalOnlyHotspot() = 0;
+      virtual std::shared_ptr<Promise<HotspotOutcome>> startConfiguredHotspot(const HotspotOptions& options) = 0;
       virtual std::shared_ptr<Promise<HotspotOutcome>> stopLocalOnlyHotspot(const std::string& reservationId) = 0;
       virtual std::shared_ptr<Promise<bool>> disconnect() = 0;
       virtual std::shared_ptr<Promise<std::variant<nitro::NullType, std::string>>> getIPAddress() = 0;
       virtual std::shared_ptr<Promise<std::variant<nitro::NullType, IPAddressInfo>>> getIPAddresses() = 0;
       virtual std::shared_ptr<Promise<WifiCapabilityStatus>> getWifiCapabilityStatus() = 0;
+      virtual std::shared_ptr<Promise<WifiFeatures>> getWifiFeatures() = 0;
       virtual std::shared_ptr<Promise<ScanThrottleStatus>> getScanThrottleStatus() = 0;
       virtual std::shared_ptr<Promise<RttRangingOutcome>> rangeToAccessPoints(const RttRangingOptions& options) = 0;
       virtual std::shared_ptr<Promise<NetworkDiagnostics>> getNetworkDiagnostics() = 0;

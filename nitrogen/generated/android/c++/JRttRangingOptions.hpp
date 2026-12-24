@@ -39,6 +39,8 @@ namespace margelo::nitro::munimwifi {
       jni::local_ref<jni::JBoolean> includeOneSided = this->getFieldValue(fieldIncludeOneSided);
       static const auto fieldTimeout = clazz->getField<jni::JDouble>("timeout");
       jni::local_ref<jni::JDouble> timeout = this->getFieldValue(fieldTimeout);
+      static const auto fieldBurstSize = clazz->getField<jni::JDouble>("burstSize");
+      jni::local_ref<jni::JDouble> burstSize = this->getFieldValue(fieldBurstSize);
       return RttRangingOptions(
         bssids != nullptr ? std::make_optional([&](auto&& __input) {
           size_t __size = __input->size();
@@ -51,7 +53,8 @@ namespace margelo::nitro::munimwifi {
           return __vector;
         }(bssids)) : std::nullopt,
         includeOneSided != nullptr ? std::make_optional(static_cast<bool>(includeOneSided->value())) : std::nullopt,
-        timeout != nullptr ? std::make_optional(timeout->value()) : std::nullopt
+        timeout != nullptr ? std::make_optional(timeout->value()) : std::nullopt,
+        burstSize != nullptr ? std::make_optional(burstSize->value()) : std::nullopt
       );
     }
 
@@ -61,7 +64,7 @@ namespace margelo::nitro::munimwifi {
      */
     [[maybe_unused]]
     static jni::local_ref<JRttRangingOptions::javaobject> fromCpp(const RttRangingOptions& value) {
-      using JSignature = JRttRangingOptions(jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JDouble>);
+      using JSignature = JRttRangingOptions(jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -77,7 +80,8 @@ namespace margelo::nitro::munimwifi {
           return __array;
         }(value.bssids.value()) : nullptr,
         value.includeOneSided.has_value() ? jni::JBoolean::valueOf(value.includeOneSided.value()) : nullptr,
-        value.timeout.has_value() ? jni::JDouble::valueOf(value.timeout.value()) : nullptr
+        value.timeout.has_value() ? jni::JDouble::valueOf(value.timeout.value()) : nullptr,
+        value.burstSize.has_value() ? jni::JDouble::valueOf(value.burstSize.value()) : nullptr
       );
     }
   };

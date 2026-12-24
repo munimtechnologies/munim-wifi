@@ -12,9 +12,11 @@
 
 #include "EapMethod.hpp"
 #include "EapPhase2Method.hpp"
+#include "EapTlsVersion.hpp"
 #include "EnterpriseCredentials.hpp"
 #include "JEapMethod.hpp"
 #include "JEapPhase2Method.hpp"
+#include "JEapTlsVersion.hpp"
 #include "JEnterpriseCredentials.hpp"
 #include "JPasspointConfig.hpp"
 #include "JWifiSecurityType.hpp"
@@ -61,6 +63,14 @@ namespace margelo::nitro::munimwifi {
       jni::local_ref<JEnterpriseCredentials> enterprise = this->getFieldValue(fieldEnterprise);
       static const auto fieldPasspoint = clazz->getField<JPasspointConfig>("passpoint");
       jni::local_ref<JPasspointConfig> passpoint = this->getFieldValue(fieldPasspoint);
+      static const auto fieldHidden = clazz->getField<jni::JBoolean>("hidden");
+      jni::local_ref<jni::JBoolean> hidden = this->getFieldValue(fieldHidden);
+      static const auto fieldLifetimeDays = clazz->getField<jni::JDouble>("lifetimeDays");
+      jni::local_ref<jni::JDouble> lifetimeDays = this->getFieldValue(fieldLifetimeDays);
+      static const auto fieldBandGhz = clazz->getField<jni::JDouble>("bandGhz");
+      jni::local_ref<jni::JDouble> bandGhz = this->getFieldValue(fieldBandGhz);
+      static const auto fieldPreferredFrequenciesMhz = clazz->getField<jni::JArrayDouble>("preferredFrequenciesMhz");
+      jni::local_ref<jni::JArrayDouble> preferredFrequenciesMhz = this->getFieldValue(fieldPreferredFrequenciesMhz);
       return NativeConnectionOptions(
         ssid->toStdString(),
         securityType->toCpp(),
@@ -70,7 +80,16 @@ namespace margelo::nitro::munimwifi {
         bindProcess != nullptr ? std::make_optional(static_cast<bool>(bindProcess->value())) : std::nullopt,
         ssidPrefix != nullptr ? std::make_optional(static_cast<bool>(ssidPrefix->value())) : std::nullopt,
         enterprise != nullptr ? std::make_optional(enterprise->toCpp()) : std::nullopt,
-        passpoint != nullptr ? std::make_optional(passpoint->toCpp()) : std::nullopt
+        passpoint != nullptr ? std::make_optional(passpoint->toCpp()) : std::nullopt,
+        hidden != nullptr ? std::make_optional(static_cast<bool>(hidden->value())) : std::nullopt,
+        lifetimeDays != nullptr ? std::make_optional(lifetimeDays->value()) : std::nullopt,
+        bandGhz != nullptr ? std::make_optional(bandGhz->value()) : std::nullopt,
+        preferredFrequenciesMhz != nullptr ? std::make_optional([&]() {
+          size_t __size = preferredFrequenciesMhz->size();
+          std::vector<double> __vector(__size);
+          preferredFrequenciesMhz->getRegion(0, __size, __vector.data());
+          return __vector;
+        }()) : std::nullopt
       );
     }
 
@@ -80,7 +99,7 @@ namespace margelo::nitro::munimwifi {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeConnectionOptions::javaobject> fromCpp(const NativeConnectionOptions& value) {
-      using JSignature = JNativeConnectionOptions(jni::alias_ref<jni::JString>, jni::alias_ref<JWifiSecurityType>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JEnterpriseCredentials>, jni::alias_ref<JPasspointConfig>);
+      using JSignature = JNativeConnectionOptions(jni::alias_ref<jni::JString>, jni::alias_ref<JWifiSecurityType>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JEnterpriseCredentials>, jni::alias_ref<JPasspointConfig>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JArrayDouble>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -93,7 +112,16 @@ namespace margelo::nitro::munimwifi {
         value.bindProcess.has_value() ? jni::JBoolean::valueOf(value.bindProcess.value()) : nullptr,
         value.ssidPrefix.has_value() ? jni::JBoolean::valueOf(value.ssidPrefix.value()) : nullptr,
         value.enterprise.has_value() ? JEnterpriseCredentials::fromCpp(value.enterprise.value()) : nullptr,
-        value.passpoint.has_value() ? JPasspointConfig::fromCpp(value.passpoint.value()) : nullptr
+        value.passpoint.has_value() ? JPasspointConfig::fromCpp(value.passpoint.value()) : nullptr,
+        value.hidden.has_value() ? jni::JBoolean::valueOf(value.hidden.value()) : nullptr,
+        value.lifetimeDays.has_value() ? jni::JDouble::valueOf(value.lifetimeDays.value()) : nullptr,
+        value.bandGhz.has_value() ? jni::JDouble::valueOf(value.bandGhz.value()) : nullptr,
+        value.preferredFrequenciesMhz.has_value() ? [&]() {
+          size_t __size = value.preferredFrequenciesMhz.value().size();
+          jni::local_ref<jni::JArrayDouble> __array = jni::JArrayDouble::newArray(__size);
+          __array->setRegion(0, __size, value.preferredFrequenciesMhz.value().data());
+          return __array;
+        }() : nullptr
       );
     }
   };

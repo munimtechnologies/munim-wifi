@@ -23,6 +23,9 @@ data class RttRangingResult(
   val bssid: String,
   @DoNotStrip
   @Keep
+  val peerId: String?,
+  @DoNotStrip
+  @Keep
   val status: RttResultStatus,
   @DoNotStrip
   @Keep
@@ -44,7 +47,16 @@ data class RttRangingResult(
   val oneSided: Boolean,
   @DoNotStrip
   @Keep
-  val timestamp: Double
+  val timestamp: Double,
+  @DoNotStrip
+  @Keep
+  val measurementFrequencyMhz: Double?,
+  @DoNotStrip
+  @Keep
+  val measurementBandwidthMhz: Double?,
+  @DoNotStrip
+  @Keep
+  val ntb: Boolean?
 ) {
   /* primary constructor */
 
@@ -52,6 +64,7 @@ data class RttRangingResult(
     if (this === other) return true
     if (other !is RttRangingResult) return false
     return Objects.deepEquals(this.bssid, other.bssid)
+      && Objects.deepEquals(this.peerId, other.peerId)
       && Objects.deepEquals(this.status, other.status)
       && Objects.deepEquals(this.distanceMeters, other.distanceMeters)
       && Objects.deepEquals(this.distanceStdDevMeters, other.distanceStdDevMeters)
@@ -60,11 +73,15 @@ data class RttRangingResult(
       && Objects.deepEquals(this.successfulMeasurements, other.successfulMeasurements)
       && Objects.deepEquals(this.oneSided, other.oneSided)
       && Objects.deepEquals(this.timestamp, other.timestamp)
+      && Objects.deepEquals(this.measurementFrequencyMhz, other.measurementFrequencyMhz)
+      && Objects.deepEquals(this.measurementBandwidthMhz, other.measurementBandwidthMhz)
+      && Objects.deepEquals(this.ntb, other.ntb)
   }
 
   override fun hashCode(): Int {
     return arrayOf<Any?>(
       bssid,
+      peerId,
       status,
       distanceMeters,
       distanceStdDevMeters,
@@ -72,7 +89,10 @@ data class RttRangingResult(
       attemptedMeasurements,
       successfulMeasurements,
       oneSided,
-      timestamp
+      timestamp,
+      measurementFrequencyMhz,
+      measurementBandwidthMhz,
+      ntb
     ).contentDeepHashCode()
   }
 
@@ -84,8 +104,8 @@ data class RttRangingResult(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(bssid: String, status: RttResultStatus, distanceMeters: Double?, distanceStdDevMeters: Double?, rssi: Double?, attemptedMeasurements: Double?, successfulMeasurements: Double?, oneSided: Boolean, timestamp: Double): RttRangingResult {
-      return RttRangingResult(bssid, status, distanceMeters, distanceStdDevMeters, rssi, attemptedMeasurements, successfulMeasurements, oneSided, timestamp)
+    private fun fromCpp(bssid: String, peerId: String?, status: RttResultStatus, distanceMeters: Double?, distanceStdDevMeters: Double?, rssi: Double?, attemptedMeasurements: Double?, successfulMeasurements: Double?, oneSided: Boolean, timestamp: Double, measurementFrequencyMhz: Double?, measurementBandwidthMhz: Double?, ntb: Boolean?): RttRangingResult {
+      return RttRangingResult(bssid, peerId, status, distanceMeters, distanceStdDevMeters, rssi, attemptedMeasurements, successfulMeasurements, oneSided, timestamp, measurementFrequencyMhz, measurementBandwidthMhz, ntb)
     }
   }
 }

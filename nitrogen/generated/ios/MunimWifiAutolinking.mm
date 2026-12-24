@@ -11,6 +11,8 @@
 #import <type_traits>
 
 #include "HybridMunimWifiSpecSwift.hpp"
+#include "HybridMunimWifiAwareSpecSwift.hpp"
+#include "HybridMunimWifiAccessorySpecSwift.hpp"
 
 @interface MunimWifiAutolinking : NSObject
 @end
@@ -25,6 +27,20 @@
     "MunimWifi",
     []() -> std::shared_ptr<HybridObject> {
       std::shared_ptr<HybridMunimWifiSpec> hybridObject = MunimWifi::MunimWifiAutolinking::createMunimWifi();
+      return hybridObject;
+    }
+  );
+  HybridObjectRegistry::registerHybridObjectConstructor(
+    "MunimWifiAware",
+    []() -> std::shared_ptr<HybridObject> {
+      std::shared_ptr<HybridMunimWifiAwareSpec> hybridObject = MunimWifi::MunimWifiAutolinking::createMunimWifiAware();
+      return hybridObject;
+    }
+  );
+  HybridObjectRegistry::registerHybridObjectConstructor(
+    "MunimWifiAccessory",
+    []() -> std::shared_ptr<HybridObject> {
+      std::shared_ptr<HybridMunimWifiAccessorySpec> hybridObject = MunimWifi::MunimWifiAutolinking::createMunimWifiAccessory();
       return hybridObject;
     }
   );

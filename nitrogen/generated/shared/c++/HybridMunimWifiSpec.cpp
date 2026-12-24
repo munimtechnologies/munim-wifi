@@ -37,12 +37,18 @@ namespace margelo::nitro::munimwifi {
       prototype.registerHybridMethod("getNetworkSuggestionStatus", &HybridMunimWifiSpec::getNetworkSuggestionStatus);
       prototype.registerHybridMethod("startSuggestionConnectionListener", &HybridMunimWifiSpec::startSuggestionConnectionListener);
       prototype.registerHybridMethod("stopSuggestionConnectionListener", &HybridMunimWifiSpec::stopSuggestionConnectionListener);
+      prototype.registerHybridMethod("startSuggestionApprovalListener", &HybridMunimWifiSpec::startSuggestionApprovalListener);
+      prototype.registerHybridMethod("stopSuggestionApprovalListener", &HybridMunimWifiSpec::stopSuggestionApprovalListener);
+      prototype.registerHybridMethod("requestMultiInternetNetwork", &HybridMunimWifiSpec::requestMultiInternetNetwork);
+      prototype.registerHybridMethod("provisionWithEasyConnect", &HybridMunimWifiSpec::provisionWithEasyConnect);
       prototype.registerHybridMethod("startLocalOnlyHotspot", &HybridMunimWifiSpec::startLocalOnlyHotspot);
+      prototype.registerHybridMethod("startConfiguredHotspot", &HybridMunimWifiSpec::startConfiguredHotspot);
       prototype.registerHybridMethod("stopLocalOnlyHotspot", &HybridMunimWifiSpec::stopLocalOnlyHotspot);
       prototype.registerHybridMethod("disconnect", &HybridMunimWifiSpec::disconnect);
       prototype.registerHybridMethod("getIPAddress", &HybridMunimWifiSpec::getIPAddress);
       prototype.registerHybridMethod("getIPAddresses", &HybridMunimWifiSpec::getIPAddresses);
       prototype.registerHybridMethod("getWifiCapabilityStatus", &HybridMunimWifiSpec::getWifiCapabilityStatus);
+      prototype.registerHybridMethod("getWifiFeatures", &HybridMunimWifiSpec::getWifiFeatures);
       prototype.registerHybridMethod("getScanThrottleStatus", &HybridMunimWifiSpec::getScanThrottleStatus);
       prototype.registerHybridMethod("rangeToAccessPoints", &HybridMunimWifiSpec::rangeToAccessPoints);
       prototype.registerHybridMethod("getNetworkDiagnostics", &HybridMunimWifiSpec::getNetworkDiagnostics);

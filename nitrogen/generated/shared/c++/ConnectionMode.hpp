@@ -32,6 +32,8 @@ namespace margelo::nitro::munimwifi {
     LOCALNETWORK      SWIFT_NAME(localnetwork) = 0,
     MANAGEDCONFIGURATION      SWIFT_NAME(managedconfiguration) = 1,
     USERSAVEDNETWORK      SWIFT_NAME(usersavednetwork) = 2,
+    MULTIINTERNET      SWIFT_NAME(multiinternet) = 3,
+    EASYCONNECT      SWIFT_NAME(easyconnect) = 4,
   } CLOSED_ENUM;
 
 } // namespace margelo::nitro::munimwifi
@@ -47,6 +49,8 @@ namespace margelo::nitro {
         case hashString("localNetwork"): return margelo::nitro::munimwifi::ConnectionMode::LOCALNETWORK;
         case hashString("managedConfiguration"): return margelo::nitro::munimwifi::ConnectionMode::MANAGEDCONFIGURATION;
         case hashString("userSavedNetwork"): return margelo::nitro::munimwifi::ConnectionMode::USERSAVEDNETWORK;
+        case hashString("multiInternet"): return margelo::nitro::munimwifi::ConnectionMode::MULTIINTERNET;
+        case hashString("easyConnect"): return margelo::nitro::munimwifi::ConnectionMode::EASYCONNECT;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum ConnectionMode - invalid value!");
       }
@@ -56,6 +60,8 @@ namespace margelo::nitro {
         case margelo::nitro::munimwifi::ConnectionMode::LOCALNETWORK: return JSIConverter<std::string>::toJSI(runtime, "localNetwork");
         case margelo::nitro::munimwifi::ConnectionMode::MANAGEDCONFIGURATION: return JSIConverter<std::string>::toJSI(runtime, "managedConfiguration");
         case margelo::nitro::munimwifi::ConnectionMode::USERSAVEDNETWORK: return JSIConverter<std::string>::toJSI(runtime, "userSavedNetwork");
+        case margelo::nitro::munimwifi::ConnectionMode::MULTIINTERNET: return JSIConverter<std::string>::toJSI(runtime, "multiInternet");
+        case margelo::nitro::munimwifi::ConnectionMode::EASYCONNECT: return JSIConverter<std::string>::toJSI(runtime, "easyConnect");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert ConnectionMode to JS - invalid value: "
                                     + std::to_string(static_cast<int>(arg)) + "!");
@@ -70,6 +76,8 @@ namespace margelo::nitro {
         case hashString("localNetwork"):
         case hashString("managedConfiguration"):
         case hashString("userSavedNetwork"):
+        case hashString("multiInternet"):
+        case hashString("easyConnect"):
           return true;
         default:
           return false;

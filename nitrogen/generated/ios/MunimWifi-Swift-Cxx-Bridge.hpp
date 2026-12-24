@@ -8,10 +8,14 @@
 #pragma once
 
 // Forward declarations of C++ defined types
+// Forward declaration of `ArrayBufferHolder` to properly resolve imports.
+namespace NitroModules { class ArrayBufferHolder; }
 // Forward declaration of `CapabilityAvailability` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class CapabilityAvailability; }
 // Forward declaration of `ChannelInfo` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct ChannelInfo; }
+// Forward declaration of `ConnectionFailureReason` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class ConnectionFailureReason; }
 // Forward declaration of `ConnectionMode` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class ConnectionMode; }
 // Forward declaration of `ConnectionOutcome` to properly resolve imports.
@@ -26,12 +30,18 @@ namespace margelo::nitro::munimwifi { struct DiscoveredService; }
 namespace margelo::nitro::munimwifi { enum class EapMethod; }
 // Forward declaration of `EapPhase2Method` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class EapPhase2Method; }
+// Forward declaration of `EapTlsVersion` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class EapTlsVersion; }
 // Forward declaration of `EnterpriseCredentials` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct EnterpriseCredentials; }
 // Forward declaration of `HotspotOutcome` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct HotspotOutcome; }
 // Forward declaration of `HotspotStatus` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class HotspotStatus; }
+// Forward declaration of `HybridMunimWifiAccessorySpec` to properly resolve imports.
+namespace margelo::nitro::munimwifi { class HybridMunimWifiAccessorySpec; }
+// Forward declaration of `HybridMunimWifiAwareSpec` to properly resolve imports.
+namespace margelo::nitro::munimwifi { class HybridMunimWifiAwareSpec; }
 // Forward declaration of `HybridMunimWifiSpec` to properly resolve imports.
 namespace margelo::nitro::munimwifi { class HybridMunimWifiSpec; }
 // Forward declaration of `IPAddressInfo` to properly resolve imports.
@@ -42,12 +52,16 @@ namespace margelo::nitro::munimwifi { struct Location; }
 namespace margelo::nitro::munimwifi { enum class MloLinkState; }
 // Forward declaration of `MloLink` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct MloLink; }
+// Forward declaration of `MultiInternetMode` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class MultiInternetMode; }
 // Forward declaration of `NetworkDiagnostics` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct NetworkDiagnostics; }
 // Forward declaration of `NetworkLinkProperties` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct NetworkLinkProperties; }
 // Forward declaration of `NetworkState` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class NetworkState; }
+// Forward declaration of `NetworkTransport` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class NetworkTransport; }
 // Forward declaration of `PasspointConfig` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct PasspointConfig; }
 // Forward declaration of `PermissionState` to properly resolve imports.
@@ -66,6 +80,8 @@ namespace margelo::nitro::munimwifi { struct ScanResultInfo; }
 namespace margelo::nitro::munimwifi { struct ScanThrottleStatus; }
 // Forward declaration of `ServiceTxtEntry` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct ServiceTxtEntry; }
+// Forward declaration of `SuggestionApprovalStatus` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class SuggestionApprovalStatus; }
 // Forward declaration of `SuggestionConnectionEventType` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class SuggestionConnectionEventType; }
 // Forward declaration of `SuggestionConnectionEvent` to properly resolve imports.
@@ -76,12 +92,48 @@ namespace margelo::nitro::munimwifi { enum class SuggestionFailureReason; }
 namespace margelo::nitro::munimwifi { struct SuggestionOutcome; }
 // Forward declaration of `SuggestionStatus` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class SuggestionStatus; }
+// Forward declaration of `WifiAccessoryEventType` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiAccessoryEventType; }
+// Forward declaration of `WifiAccessoryEvent` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAccessoryEvent; }
+// Forward declaration of `WifiAccessoryPickerItem` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAccessoryPickerItem; }
+// Forward declaration of `WifiAccessoryState` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiAccessoryState; }
+// Forward declaration of `WifiAccessory` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAccessory; }
+// Forward declaration of `WifiAwareBootstrappingMethod` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiAwareBootstrappingMethod; }
+// Forward declaration of `WifiAwareCipherSuite` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiAwareCipherSuite; }
+// Forward declaration of `WifiAwareConnectionInfo` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAwareConnectionInfo; }
+// Forward declaration of `WifiAwareConnectionOutcome` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAwareConnectionOutcome; }
+// Forward declaration of `WifiAwareEventType` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiAwareEventType; }
+// Forward declaration of `WifiAwareEvent` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAwareEvent; }
+// Forward declaration of `WifiAwarePairedDevice` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAwarePairedDevice; }
+// Forward declaration of `WifiAwarePairingOptions` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAwarePairingOptions; }
+// Forward declaration of `WifiAwarePerformanceMode` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiAwarePerformanceMode; }
+// Forward declaration of `WifiAwareStatus` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAwareStatus; }
 // Forward declaration of `WifiCapabilityStatus` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct WifiCapabilityStatus; }
+// Forward declaration of `WifiFeatures` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiFeatures; }
 // Forward declaration of `WifiFingerprint` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct WifiFingerprint; }
 // Forward declaration of `WifiNetwork` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct WifiNetwork; }
+// Forward declaration of `WifiOperationOutcome` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiOperationOutcome; }
+// Forward declaration of `WifiOperationStatus` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiOperationStatus; }
 // Forward declaration of `WifiRadioState` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class WifiRadioState; }
 // Forward declaration of `WifiSecurityType` to properly resolve imports.
@@ -92,12 +144,17 @@ namespace margelo::nitro::munimwifi { enum class WifiStandard; }
 namespace margelo::nitro::munimwifi { struct WifiStateEvent; }
 
 // Forward declarations of Swift defined types
+// Forward declaration of `HybridMunimWifiAccessorySpec_cxx` to properly resolve imports.
+namespace MunimWifi { class HybridMunimWifiAccessorySpec_cxx; }
+// Forward declaration of `HybridMunimWifiAwareSpec_cxx` to properly resolve imports.
+namespace MunimWifi { class HybridMunimWifiAwareSpec_cxx; }
 // Forward declaration of `HybridMunimWifiSpec_cxx` to properly resolve imports.
 namespace MunimWifi { class HybridMunimWifiSpec_cxx; }
 
 // Include C++ defined types
 #include "CapabilityAvailability.hpp"
 #include "ChannelInfo.hpp"
+#include "ConnectionFailureReason.hpp"
 #include "ConnectionMode.hpp"
 #include "ConnectionOutcome.hpp"
 #include "ConnectionStatus.hpp"
@@ -105,17 +162,22 @@ namespace MunimWifi { class HybridMunimWifiSpec_cxx; }
 #include "DiscoveredService.hpp"
 #include "EapMethod.hpp"
 #include "EapPhase2Method.hpp"
+#include "EapTlsVersion.hpp"
 #include "EnterpriseCredentials.hpp"
 #include "HotspotOutcome.hpp"
 #include "HotspotStatus.hpp"
+#include "HybridMunimWifiAccessorySpec.hpp"
+#include "HybridMunimWifiAwareSpec.hpp"
 #include "HybridMunimWifiSpec.hpp"
 #include "IPAddressInfo.hpp"
 #include "Location.hpp"
 #include "MloLink.hpp"
 #include "MloLinkState.hpp"
+#include "MultiInternetMode.hpp"
 #include "NetworkDiagnostics.hpp"
 #include "NetworkLinkProperties.hpp"
 #include "NetworkState.hpp"
+#include "NetworkTransport.hpp"
 #include "PasspointConfig.hpp"
 #include "PermissionState.hpp"
 #include "RttRangingOutcome.hpp"
@@ -125,18 +187,39 @@ namespace MunimWifi { class HybridMunimWifiSpec_cxx; }
 #include "ScanResultInfo.hpp"
 #include "ScanThrottleStatus.hpp"
 #include "ServiceTxtEntry.hpp"
+#include "SuggestionApprovalStatus.hpp"
 #include "SuggestionConnectionEvent.hpp"
 #include "SuggestionConnectionEventType.hpp"
 #include "SuggestionFailureReason.hpp"
 #include "SuggestionOutcome.hpp"
 #include "SuggestionStatus.hpp"
+#include "WifiAccessory.hpp"
+#include "WifiAccessoryEvent.hpp"
+#include "WifiAccessoryEventType.hpp"
+#include "WifiAccessoryPickerItem.hpp"
+#include "WifiAccessoryState.hpp"
+#include "WifiAwareBootstrappingMethod.hpp"
+#include "WifiAwareCipherSuite.hpp"
+#include "WifiAwareConnectionInfo.hpp"
+#include "WifiAwareConnectionOutcome.hpp"
+#include "WifiAwareEvent.hpp"
+#include "WifiAwareEventType.hpp"
+#include "WifiAwarePairedDevice.hpp"
+#include "WifiAwarePairingOptions.hpp"
+#include "WifiAwarePerformanceMode.hpp"
+#include "WifiAwareStatus.hpp"
 #include "WifiCapabilityStatus.hpp"
+#include "WifiFeatures.hpp"
 #include "WifiFingerprint.hpp"
 #include "WifiNetwork.hpp"
+#include "WifiOperationOutcome.hpp"
+#include "WifiOperationStatus.hpp"
 #include "WifiRadioState.hpp"
 #include "WifiSecurityType.hpp"
 #include "WifiStandard.hpp"
 #include "WifiStateEvent.hpp"
+#include <NitroModules/ArrayBuffer.hpp>
+#include <NitroModules/ArrayBufferHolder.hpp>
 #include <NitroModules/Null.hpp>
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/PromiseHolder.hpp>
@@ -889,6 +972,21 @@ namespace margelo::nitro::munimwifi::bridge::swift {
     return optional.value();
   }
   
+  // pragma MARK: std::optional<ConnectionFailureReason>
+  /**
+   * Specialized version of `std::optional<ConnectionFailureReason>`.
+   */
+  using std__optional_ConnectionFailureReason_ = std::optional<ConnectionFailureReason>;
+  inline std::optional<ConnectionFailureReason> create_std__optional_ConnectionFailureReason_(const ConnectionFailureReason& value) noexcept {
+    return std::optional<ConnectionFailureReason>(value);
+  }
+  inline bool has_value_std__optional_ConnectionFailureReason_(const std::optional<ConnectionFailureReason>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline ConnectionFailureReason get_std__optional_ConnectionFailureReason_(const std::optional<ConnectionFailureReason>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::shared_ptr<Promise<ConnectionOutcome>>
   /**
    * Specialized version of `std::shared_ptr<Promise<ConnectionOutcome>>`.
@@ -938,6 +1036,21 @@ namespace margelo::nitro::munimwifi::bridge::swift {
     return optional.value();
   }
   
+  // pragma MARK: std::optional<EapTlsVersion>
+  /**
+   * Specialized version of `std::optional<EapTlsVersion>`.
+   */
+  using std__optional_EapTlsVersion_ = std::optional<EapTlsVersion>;
+  inline std::optional<EapTlsVersion> create_std__optional_EapTlsVersion_(const EapTlsVersion& value) noexcept {
+    return std::optional<EapTlsVersion>(value);
+  }
+  inline bool has_value_std__optional_EapTlsVersion_(const std::optional<EapTlsVersion>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline EapTlsVersion get_std__optional_EapTlsVersion_(const std::optional<EapTlsVersion>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::optional<EnterpriseCredentials>
   /**
    * Specialized version of `std::optional<EnterpriseCredentials>`.
@@ -965,6 +1078,32 @@ namespace margelo::nitro::munimwifi::bridge::swift {
     return optional.has_value();
   }
   inline PasspointConfig get_std__optional_PasspointConfig_(const std::optional<PasspointConfig>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::vector<double>
+  /**
+   * Specialized version of `std::vector<double>`.
+   */
+  using std__vector_double_ = std::vector<double>;
+  inline std::vector<double> create_std__vector_double_(size_t size) noexcept {
+    std::vector<double> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::optional<std::vector<double>>
+  /**
+   * Specialized version of `std::optional<std::vector<double>>`.
+   */
+  using std__optional_std__vector_double__ = std::optional<std::vector<double>>;
+  inline std::optional<std::vector<double>> create_std__optional_std__vector_double__(const std::vector<double>& value) noexcept {
+    return std::optional<std::vector<double>>(value);
+  }
+  inline bool has_value_std__optional_std__vector_double__(const std::optional<std::vector<double>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::vector<double> get_std__optional_std__vector_double__(const std::optional<std::vector<double>>& optional) noexcept {
     return optional.value();
   }
   
@@ -1037,6 +1176,28 @@ namespace margelo::nitro::munimwifi::bridge::swift {
   Func_void_SuggestionConnectionEvent create_Func_void_SuggestionConnectionEvent(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_SuggestionConnectionEvent_Wrapper wrap_Func_void_SuggestionConnectionEvent(Func_void_SuggestionConnectionEvent value) noexcept {
     return Func_void_SuggestionConnectionEvent_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::function<void(SuggestionApprovalStatus /* status */)>
+  /**
+   * Specialized version of `std::function<void(SuggestionApprovalStatus)>`.
+   */
+  using Func_void_SuggestionApprovalStatus = std::function<void(SuggestionApprovalStatus /* status */)>;
+  /**
+   * Wrapper class for a `std::function<void(SuggestionApprovalStatus / * status * /)>`, this can be used from Swift.
+   */
+  class Func_void_SuggestionApprovalStatus_Wrapper final {
+  public:
+    explicit Func_void_SuggestionApprovalStatus_Wrapper(std::function<void(SuggestionApprovalStatus /* status */)>&& func): _function(std::make_unique<std::function<void(SuggestionApprovalStatus /* status */)>>(std::move(func))) {}
+    inline void call(int status) const noexcept {
+      _function->operator()(static_cast<SuggestionApprovalStatus>(status));
+    }
+  private:
+    std::unique_ptr<std::function<void(SuggestionApprovalStatus /* status */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_SuggestionApprovalStatus create_Func_void_SuggestionApprovalStatus(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_SuggestionApprovalStatus_Wrapper wrap_Func_void_SuggestionApprovalStatus(Func_void_SuggestionApprovalStatus value) noexcept {
+    return Func_void_SuggestionApprovalStatus_Wrapper(std::move(value));
   }
   
   // pragma MARK: std::shared_ptr<Promise<HotspotOutcome>>
@@ -1170,6 +1331,66 @@ namespace margelo::nitro::munimwifi::bridge::swift {
     return Func_void_WifiCapabilityStatus_Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::vector<WifiStandard>
+  /**
+   * Specialized version of `std::vector<WifiStandard>`.
+   */
+  using std__vector_WifiStandard_ = std::vector<WifiStandard>;
+  inline std::vector<WifiStandard> create_std__vector_WifiStandard_(size_t size) noexcept {
+    std::vector<WifiStandard> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::optional<MultiInternetMode>
+  /**
+   * Specialized version of `std::optional<MultiInternetMode>`.
+   */
+  using std__optional_MultiInternetMode_ = std::optional<MultiInternetMode>;
+  inline std::optional<MultiInternetMode> create_std__optional_MultiInternetMode_(const MultiInternetMode& value) noexcept {
+    return std::optional<MultiInternetMode>(value);
+  }
+  inline bool has_value_std__optional_MultiInternetMode_(const std::optional<MultiInternetMode>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline MultiInternetMode get_std__optional_MultiInternetMode_(const std::optional<MultiInternetMode>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<WifiFeatures>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<WifiFeatures>>`.
+   */
+  using std__shared_ptr_Promise_WifiFeatures__ = std::shared_ptr<Promise<WifiFeatures>>;
+  inline std::shared_ptr<Promise<WifiFeatures>> create_std__shared_ptr_Promise_WifiFeatures__() noexcept {
+    return Promise<WifiFeatures>::create();
+  }
+  inline PromiseHolder<WifiFeatures> wrap_std__shared_ptr_Promise_WifiFeatures__(std::shared_ptr<Promise<WifiFeatures>> promise) noexcept {
+    return PromiseHolder<WifiFeatures>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const WifiFeatures& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const WifiFeatures&)>`.
+   */
+  using Func_void_WifiFeatures = std::function<void(const WifiFeatures& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const WifiFeatures& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_WifiFeatures_Wrapper final {
+  public:
+    explicit Func_void_WifiFeatures_Wrapper(std::function<void(const WifiFeatures& /* result */)>&& func): _function(std::make_unique<std::function<void(const WifiFeatures& /* result */)>>(std::move(func))) {}
+    inline void call(WifiFeatures result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const WifiFeatures& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_WifiFeatures create_Func_void_WifiFeatures(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_WifiFeatures_Wrapper wrap_Func_void_WifiFeatures(Func_void_WifiFeatures value) noexcept {
+    return Func_void_WifiFeatures_Wrapper(std::move(value));
+  }
+  
   // pragma MARK: std::shared_ptr<Promise<ScanThrottleStatus>>
   /**
    * Specialized version of `std::shared_ptr<Promise<ScanThrottleStatus>>`.
@@ -1276,6 +1497,32 @@ namespace margelo::nitro::munimwifi::bridge::swift {
     return optional.has_value();
   }
   inline NetworkLinkProperties get_std__optional_NetworkLinkProperties_(const std::optional<NetworkLinkProperties>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::vector<NetworkTransport>
+  /**
+   * Specialized version of `std::vector<NetworkTransport>`.
+   */
+  using std__vector_NetworkTransport_ = std::vector<NetworkTransport>;
+  inline std::vector<NetworkTransport> create_std__vector_NetworkTransport_(size_t size) noexcept {
+    std::vector<NetworkTransport> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::optional<std::vector<NetworkTransport>>
+  /**
+   * Specialized version of `std::optional<std::vector<NetworkTransport>>`.
+   */
+  using std__optional_std__vector_NetworkTransport__ = std::optional<std::vector<NetworkTransport>>;
+  inline std::optional<std::vector<NetworkTransport>> create_std__optional_std__vector_NetworkTransport__(const std::vector<NetworkTransport>& value) noexcept {
+    return std::optional<std::vector<NetworkTransport>>(value);
+  }
+  inline bool has_value_std__optional_std__vector_NetworkTransport__(const std::optional<std::vector<NetworkTransport>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::vector<NetworkTransport> get_std__optional_std__vector_NetworkTransport__(const std::optional<std::vector<NetworkTransport>>& optional) noexcept {
     return optional.value();
   }
   
@@ -1567,6 +1814,15 @@ namespace margelo::nitro::munimwifi::bridge::swift {
     return Result<std::shared_ptr<Promise<WifiCapabilityStatus>>>::withError(error);
   }
   
+  // pragma MARK: Result<std::shared_ptr<Promise<WifiFeatures>>>
+  using Result_std__shared_ptr_Promise_WifiFeatures___ = Result<std::shared_ptr<Promise<WifiFeatures>>>;
+  inline Result_std__shared_ptr_Promise_WifiFeatures___ create_Result_std__shared_ptr_Promise_WifiFeatures___(const std::shared_ptr<Promise<WifiFeatures>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<WifiFeatures>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_WifiFeatures___ create_Result_std__shared_ptr_Promise_WifiFeatures___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<WifiFeatures>>>::withError(error);
+  }
+  
   // pragma MARK: Result<std::shared_ptr<Promise<ScanThrottleStatus>>>
   using Result_std__shared_ptr_Promise_ScanThrottleStatus___ = Result<std::shared_ptr<Promise<ScanThrottleStatus>>>;
   inline Result_std__shared_ptr_Promise_ScanThrottleStatus___ create_Result_std__shared_ptr_Promise_ScanThrottleStatus___(const std::shared_ptr<Promise<ScanThrottleStatus>>& value) noexcept {
@@ -1610,6 +1866,506 @@ namespace margelo::nitro::munimwifi::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_PermissionState___ create_Result_std__shared_ptr_Promise_PermissionState___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<PermissionState>>>::withError(error);
+  }
+  
+  // pragma MARK: std::optional<WifiAccessory>
+  /**
+   * Specialized version of `std::optional<WifiAccessory>`.
+   */
+  using std__optional_WifiAccessory_ = std::optional<WifiAccessory>;
+  inline std::optional<WifiAccessory> create_std__optional_WifiAccessory_(const WifiAccessory& value) noexcept {
+    return std::optional<WifiAccessory>(value);
+  }
+  inline bool has_value_std__optional_WifiAccessory_(const std::optional<WifiAccessory>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline WifiAccessory get_std__optional_WifiAccessory_(const std::optional<WifiAccessory>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::function<void(const WifiAccessoryEvent& /* event */)>
+  /**
+   * Specialized version of `std::function<void(const WifiAccessoryEvent&)>`.
+   */
+  using Func_void_WifiAccessoryEvent = std::function<void(const WifiAccessoryEvent& /* event */)>;
+  /**
+   * Wrapper class for a `std::function<void(const WifiAccessoryEvent& / * event * /)>`, this can be used from Swift.
+   */
+  class Func_void_WifiAccessoryEvent_Wrapper final {
+  public:
+    explicit Func_void_WifiAccessoryEvent_Wrapper(std::function<void(const WifiAccessoryEvent& /* event */)>&& func): _function(std::make_unique<std::function<void(const WifiAccessoryEvent& /* event */)>>(std::move(func))) {}
+    inline void call(WifiAccessoryEvent event) const noexcept {
+      _function->operator()(event);
+    }
+  private:
+    std::unique_ptr<std::function<void(const WifiAccessoryEvent& /* event */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_WifiAccessoryEvent create_Func_void_WifiAccessoryEvent(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_WifiAccessoryEvent_Wrapper wrap_Func_void_WifiAccessoryEvent(Func_void_WifiAccessoryEvent value) noexcept {
+    return Func_void_WifiAccessoryEvent_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<WifiOperationOutcome>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<WifiOperationOutcome>>`.
+   */
+  using std__shared_ptr_Promise_WifiOperationOutcome__ = std::shared_ptr<Promise<WifiOperationOutcome>>;
+  inline std::shared_ptr<Promise<WifiOperationOutcome>> create_std__shared_ptr_Promise_WifiOperationOutcome__() noexcept {
+    return Promise<WifiOperationOutcome>::create();
+  }
+  inline PromiseHolder<WifiOperationOutcome> wrap_std__shared_ptr_Promise_WifiOperationOutcome__(std::shared_ptr<Promise<WifiOperationOutcome>> promise) noexcept {
+    return PromiseHolder<WifiOperationOutcome>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const WifiOperationOutcome& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const WifiOperationOutcome&)>`.
+   */
+  using Func_void_WifiOperationOutcome = std::function<void(const WifiOperationOutcome& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const WifiOperationOutcome& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_WifiOperationOutcome_Wrapper final {
+  public:
+    explicit Func_void_WifiOperationOutcome_Wrapper(std::function<void(const WifiOperationOutcome& /* result */)>&& func): _function(std::make_unique<std::function<void(const WifiOperationOutcome& /* result */)>>(std::move(func))) {}
+    inline void call(WifiOperationOutcome result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const WifiOperationOutcome& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_WifiOperationOutcome create_Func_void_WifiOperationOutcome(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_WifiOperationOutcome_Wrapper wrap_Func_void_WifiOperationOutcome(Func_void_WifiOperationOutcome value) noexcept {
+    return Func_void_WifiOperationOutcome_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::vector<WifiAccessoryPickerItem>
+  /**
+   * Specialized version of `std::vector<WifiAccessoryPickerItem>`.
+   */
+  using std__vector_WifiAccessoryPickerItem_ = std::vector<WifiAccessoryPickerItem>;
+  inline std::vector<WifiAccessoryPickerItem> create_std__vector_WifiAccessoryPickerItem_(size_t size) noexcept {
+    std::vector<WifiAccessoryPickerItem> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::vector<WifiAccessory>
+  /**
+   * Specialized version of `std::vector<WifiAccessory>`.
+   */
+  using std__vector_WifiAccessory_ = std::vector<WifiAccessory>;
+  inline std::vector<WifiAccessory> create_std__vector_WifiAccessory_(size_t size) noexcept {
+    std::vector<WifiAccessory> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<std::vector<WifiAccessory>>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<std::vector<WifiAccessory>>>`.
+   */
+  using std__shared_ptr_Promise_std__vector_WifiAccessory___ = std::shared_ptr<Promise<std::vector<WifiAccessory>>>;
+  inline std::shared_ptr<Promise<std::vector<WifiAccessory>>> create_std__shared_ptr_Promise_std__vector_WifiAccessory___() noexcept {
+    return Promise<std::vector<WifiAccessory>>::create();
+  }
+  inline PromiseHolder<std::vector<WifiAccessory>> wrap_std__shared_ptr_Promise_std__vector_WifiAccessory___(std::shared_ptr<Promise<std::vector<WifiAccessory>>> promise) noexcept {
+    return PromiseHolder<std::vector<WifiAccessory>>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const std::vector<WifiAccessory>& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const std::vector<WifiAccessory>&)>`.
+   */
+  using Func_void_std__vector_WifiAccessory_ = std::function<void(const std::vector<WifiAccessory>& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::vector<WifiAccessory>& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__vector_WifiAccessory__Wrapper final {
+  public:
+    explicit Func_void_std__vector_WifiAccessory__Wrapper(std::function<void(const std::vector<WifiAccessory>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::vector<WifiAccessory>& /* result */)>>(std::move(func))) {}
+    inline void call(std::vector<WifiAccessory> result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::vector<WifiAccessory>& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__vector_WifiAccessory_ create_Func_void_std__vector_WifiAccessory_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__vector_WifiAccessory__Wrapper wrap_Func_void_std__vector_WifiAccessory_(Func_void_std__vector_WifiAccessory_ value) noexcept {
+    return Func_void_std__vector_WifiAccessory__Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridMunimWifiAccessorySpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridMunimWifiAccessorySpec>`.
+   */
+  using std__shared_ptr_HybridMunimWifiAccessorySpec_ = std::shared_ptr<HybridMunimWifiAccessorySpec>;
+  std::shared_ptr<HybridMunimWifiAccessorySpec> create_std__shared_ptr_HybridMunimWifiAccessorySpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridMunimWifiAccessorySpec_(std__shared_ptr_HybridMunimWifiAccessorySpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridMunimWifiAccessorySpec>
+  using std__weak_ptr_HybridMunimWifiAccessorySpec_ = std::weak_ptr<HybridMunimWifiAccessorySpec>;
+  inline std__weak_ptr_HybridMunimWifiAccessorySpec_ weakify_std__shared_ptr_HybridMunimWifiAccessorySpec_(const std::shared_ptr<HybridMunimWifiAccessorySpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<WifiOperationOutcome>>>
+  using Result_std__shared_ptr_Promise_WifiOperationOutcome___ = Result<std::shared_ptr<Promise<WifiOperationOutcome>>>;
+  inline Result_std__shared_ptr_Promise_WifiOperationOutcome___ create_Result_std__shared_ptr_Promise_WifiOperationOutcome___(const std::shared_ptr<Promise<WifiOperationOutcome>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<WifiOperationOutcome>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_WifiOperationOutcome___ create_Result_std__shared_ptr_Promise_WifiOperationOutcome___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<WifiOperationOutcome>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<std::vector<WifiAccessory>>>>
+  using Result_std__shared_ptr_Promise_std__vector_WifiAccessory____ = Result<std::shared_ptr<Promise<std::vector<WifiAccessory>>>>;
+  inline Result_std__shared_ptr_Promise_std__vector_WifiAccessory____ create_Result_std__shared_ptr_Promise_std__vector_WifiAccessory____(const std::shared_ptr<Promise<std::vector<WifiAccessory>>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<WifiAccessory>>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_std__vector_WifiAccessory____ create_Result_std__shared_ptr_Promise_std__vector_WifiAccessory____(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<WifiAccessory>>>>::withError(error);
+  }
+  
+  // pragma MARK: std::vector<WifiAwareBootstrappingMethod>
+  /**
+   * Specialized version of `std::vector<WifiAwareBootstrappingMethod>`.
+   */
+  using std__vector_WifiAwareBootstrappingMethod_ = std::vector<WifiAwareBootstrappingMethod>;
+  inline std::vector<WifiAwareBootstrappingMethod> create_std__vector_WifiAwareBootstrappingMethod_(size_t size) noexcept {
+    std::vector<WifiAwareBootstrappingMethod> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::vector<WifiAwareCipherSuite>
+  /**
+   * Specialized version of `std::vector<WifiAwareCipherSuite>`.
+   */
+  using std__vector_WifiAwareCipherSuite_ = std::vector<WifiAwareCipherSuite>;
+  inline std::vector<WifiAwareCipherSuite> create_std__vector_WifiAwareCipherSuite_(size_t size) noexcept {
+    std::vector<WifiAwareCipherSuite> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<WifiAwareStatus>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<WifiAwareStatus>>`.
+   */
+  using std__shared_ptr_Promise_WifiAwareStatus__ = std::shared_ptr<Promise<WifiAwareStatus>>;
+  inline std::shared_ptr<Promise<WifiAwareStatus>> create_std__shared_ptr_Promise_WifiAwareStatus__() noexcept {
+    return Promise<WifiAwareStatus>::create();
+  }
+  inline PromiseHolder<WifiAwareStatus> wrap_std__shared_ptr_Promise_WifiAwareStatus__(std::shared_ptr<Promise<WifiAwareStatus>> promise) noexcept {
+    return PromiseHolder<WifiAwareStatus>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const WifiAwareStatus& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const WifiAwareStatus&)>`.
+   */
+  using Func_void_WifiAwareStatus = std::function<void(const WifiAwareStatus& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const WifiAwareStatus& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_WifiAwareStatus_Wrapper final {
+  public:
+    explicit Func_void_WifiAwareStatus_Wrapper(std::function<void(const WifiAwareStatus& /* result */)>&& func): _function(std::make_unique<std::function<void(const WifiAwareStatus& /* result */)>>(std::move(func))) {}
+    inline void call(WifiAwareStatus result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const WifiAwareStatus& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_WifiAwareStatus create_Func_void_WifiAwareStatus(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_WifiAwareStatus_Wrapper wrap_Func_void_WifiAwareStatus(Func_void_WifiAwareStatus value) noexcept {
+    return Func_void_WifiAwareStatus_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::optional<std::shared_ptr<ArrayBuffer>>
+  /**
+   * Specialized version of `std::optional<std::shared_ptr<ArrayBuffer>>`.
+   */
+  using std__optional_std__shared_ptr_ArrayBuffer__ = std::optional<std::shared_ptr<ArrayBuffer>>;
+  inline std::optional<std::shared_ptr<ArrayBuffer>> create_std__optional_std__shared_ptr_ArrayBuffer__(const std::shared_ptr<ArrayBuffer>& value) noexcept {
+    return std::optional<std::shared_ptr<ArrayBuffer>>(value);
+  }
+  inline bool has_value_std__optional_std__shared_ptr_ArrayBuffer__(const std::optional<std::shared_ptr<ArrayBuffer>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::shared_ptr<ArrayBuffer> get_std__optional_std__shared_ptr_ArrayBuffer__(const std::optional<std::shared_ptr<ArrayBuffer>>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<std::vector<WifiAwareBootstrappingMethod>>
+  /**
+   * Specialized version of `std::optional<std::vector<WifiAwareBootstrappingMethod>>`.
+   */
+  using std__optional_std__vector_WifiAwareBootstrappingMethod__ = std::optional<std::vector<WifiAwareBootstrappingMethod>>;
+  inline std::optional<std::vector<WifiAwareBootstrappingMethod>> create_std__optional_std__vector_WifiAwareBootstrappingMethod__(const std::vector<WifiAwareBootstrappingMethod>& value) noexcept {
+    return std::optional<std::vector<WifiAwareBootstrappingMethod>>(value);
+  }
+  inline bool has_value_std__optional_std__vector_WifiAwareBootstrappingMethod__(const std::optional<std::vector<WifiAwareBootstrappingMethod>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::vector<WifiAwareBootstrappingMethod> get_std__optional_std__vector_WifiAwareBootstrappingMethod__(const std::optional<std::vector<WifiAwareBootstrappingMethod>>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<WifiAwarePairingOptions>
+  /**
+   * Specialized version of `std::optional<WifiAwarePairingOptions>`.
+   */
+  using std__optional_WifiAwarePairingOptions_ = std::optional<WifiAwarePairingOptions>;
+  inline std::optional<WifiAwarePairingOptions> create_std__optional_WifiAwarePairingOptions_(const WifiAwarePairingOptions& value) noexcept {
+    return std::optional<WifiAwarePairingOptions>(value);
+  }
+  inline bool has_value_std__optional_WifiAwarePairingOptions_(const std::optional<WifiAwarePairingOptions>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline WifiAwarePairingOptions get_std__optional_WifiAwarePairingOptions_(const std::optional<WifiAwarePairingOptions>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<WifiAwarePerformanceMode>
+  /**
+   * Specialized version of `std::optional<WifiAwarePerformanceMode>`.
+   */
+  using std__optional_WifiAwarePerformanceMode_ = std::optional<WifiAwarePerformanceMode>;
+  inline std::optional<WifiAwarePerformanceMode> create_std__optional_WifiAwarePerformanceMode_(const WifiAwarePerformanceMode& value) noexcept {
+    return std::optional<WifiAwarePerformanceMode>(value);
+  }
+  inline bool has_value_std__optional_WifiAwarePerformanceMode_(const std::optional<WifiAwarePerformanceMode>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline WifiAwarePerformanceMode get_std__optional_WifiAwarePerformanceMode_(const std::optional<WifiAwarePerformanceMode>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<WifiAwareBootstrappingMethod>
+  /**
+   * Specialized version of `std::optional<WifiAwareBootstrappingMethod>`.
+   */
+  using std__optional_WifiAwareBootstrappingMethod_ = std::optional<WifiAwareBootstrappingMethod>;
+  inline std::optional<WifiAwareBootstrappingMethod> create_std__optional_WifiAwareBootstrappingMethod_(const WifiAwareBootstrappingMethod& value) noexcept {
+    return std::optional<WifiAwareBootstrappingMethod>(value);
+  }
+  inline bool has_value_std__optional_WifiAwareBootstrappingMethod_(const std::optional<WifiAwareBootstrappingMethod>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline WifiAwareBootstrappingMethod get_std__optional_WifiAwareBootstrappingMethod_(const std::optional<WifiAwareBootstrappingMethod>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::function<void(const WifiAwareEvent& /* event */)>
+  /**
+   * Specialized version of `std::function<void(const WifiAwareEvent&)>`.
+   */
+  using Func_void_WifiAwareEvent = std::function<void(const WifiAwareEvent& /* event */)>;
+  /**
+   * Wrapper class for a `std::function<void(const WifiAwareEvent& / * event * /)>`, this can be used from Swift.
+   */
+  class Func_void_WifiAwareEvent_Wrapper final {
+  public:
+    explicit Func_void_WifiAwareEvent_Wrapper(std::function<void(const WifiAwareEvent& /* event */)>&& func): _function(std::make_unique<std::function<void(const WifiAwareEvent& /* event */)>>(std::move(func))) {}
+    inline void call(WifiAwareEvent event) const noexcept {
+      _function->operator()(event);
+    }
+  private:
+    std::unique_ptr<std::function<void(const WifiAwareEvent& /* event */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_WifiAwareEvent create_Func_void_WifiAwareEvent(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_WifiAwareEvent_Wrapper wrap_Func_void_WifiAwareEvent(Func_void_WifiAwareEvent value) noexcept {
+    return Func_void_WifiAwareEvent_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<WifiAwareConnectionOutcome>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<WifiAwareConnectionOutcome>>`.
+   */
+  using std__shared_ptr_Promise_WifiAwareConnectionOutcome__ = std::shared_ptr<Promise<WifiAwareConnectionOutcome>>;
+  inline std::shared_ptr<Promise<WifiAwareConnectionOutcome>> create_std__shared_ptr_Promise_WifiAwareConnectionOutcome__() noexcept {
+    return Promise<WifiAwareConnectionOutcome>::create();
+  }
+  inline PromiseHolder<WifiAwareConnectionOutcome> wrap_std__shared_ptr_Promise_WifiAwareConnectionOutcome__(std::shared_ptr<Promise<WifiAwareConnectionOutcome>> promise) noexcept {
+    return PromiseHolder<WifiAwareConnectionOutcome>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const WifiAwareConnectionOutcome& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const WifiAwareConnectionOutcome&)>`.
+   */
+  using Func_void_WifiAwareConnectionOutcome = std::function<void(const WifiAwareConnectionOutcome& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const WifiAwareConnectionOutcome& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_WifiAwareConnectionOutcome_Wrapper final {
+  public:
+    explicit Func_void_WifiAwareConnectionOutcome_Wrapper(std::function<void(const WifiAwareConnectionOutcome& /* result */)>&& func): _function(std::make_unique<std::function<void(const WifiAwareConnectionOutcome& /* result */)>>(std::move(func))) {}
+    inline void call(WifiAwareConnectionOutcome result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const WifiAwareConnectionOutcome& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_WifiAwareConnectionOutcome create_Func_void_WifiAwareConnectionOutcome(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_WifiAwareConnectionOutcome_Wrapper wrap_Func_void_WifiAwareConnectionOutcome(Func_void_WifiAwareConnectionOutcome value) noexcept {
+    return Func_void_WifiAwareConnectionOutcome_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::variant<nitro::NullType, WifiAwareConnectionInfo>
+  /**
+   * Wrapper struct for `std::variant<nitro::NullType, WifiAwareConnectionInfo>`.
+   * std::variant cannot be used in Swift because of a Swift bug.
+   * Not even specializing it works. So we create a wrapper struct.
+   */
+  struct std__variant_nitro__NullType__WifiAwareConnectionInfo_ final {
+    std::variant<nitro::NullType, WifiAwareConnectionInfo> variant;
+    std__variant_nitro__NullType__WifiAwareConnectionInfo_(std::variant<nitro::NullType, WifiAwareConnectionInfo> variant): variant(variant) { }
+    operator std::variant<nitro::NullType, WifiAwareConnectionInfo>() const noexcept {
+      return variant;
+    }
+    inline size_t index() const noexcept {
+      return variant.index();
+    }
+    inline nitro::NullType get_0() const noexcept {
+      return std::get<0>(variant);
+    }
+    inline WifiAwareConnectionInfo get_1() const noexcept {
+      return std::get<1>(variant);
+    }
+  };
+  inline std__variant_nitro__NullType__WifiAwareConnectionInfo_ create_std__variant_nitro__NullType__WifiAwareConnectionInfo_(nitro::NullType value) noexcept {
+    return std__variant_nitro__NullType__WifiAwareConnectionInfo_(value);
+  }
+  inline std__variant_nitro__NullType__WifiAwareConnectionInfo_ create_std__variant_nitro__NullType__WifiAwareConnectionInfo_(const WifiAwareConnectionInfo& value) noexcept {
+    return std__variant_nitro__NullType__WifiAwareConnectionInfo_(value);
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<std::variant<nitro::NullType, WifiAwareConnectionInfo>>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<std::variant<nitro::NullType, WifiAwareConnectionInfo>>>`.
+   */
+  using std__shared_ptr_Promise_std__variant_nitro__NullType__WifiAwareConnectionInfo___ = std::shared_ptr<Promise<std::variant<nitro::NullType, WifiAwareConnectionInfo>>>;
+  inline std::shared_ptr<Promise<std::variant<nitro::NullType, WifiAwareConnectionInfo>>> create_std__shared_ptr_Promise_std__variant_nitro__NullType__WifiAwareConnectionInfo___() noexcept {
+    return Promise<std::variant<nitro::NullType, WifiAwareConnectionInfo>>::create();
+  }
+  inline PromiseHolder<std::variant<nitro::NullType, WifiAwareConnectionInfo>> wrap_std__shared_ptr_Promise_std__variant_nitro__NullType__WifiAwareConnectionInfo___(std::shared_ptr<Promise<std::variant<nitro::NullType, WifiAwareConnectionInfo>>> promise) noexcept {
+    return PromiseHolder<std::variant<nitro::NullType, WifiAwareConnectionInfo>>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const std::variant<nitro::NullType, WifiAwareConnectionInfo>& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const std::variant<nitro::NullType, WifiAwareConnectionInfo>&)>`.
+   */
+  using Func_void_std__variant_nitro__NullType__WifiAwareConnectionInfo_ = std::function<void(const std::variant<nitro::NullType, WifiAwareConnectionInfo>& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::variant<nitro::NullType, WifiAwareConnectionInfo>& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__variant_nitro__NullType__WifiAwareConnectionInfo__Wrapper final {
+  public:
+    explicit Func_void_std__variant_nitro__NullType__WifiAwareConnectionInfo__Wrapper(std::function<void(const std::variant<nitro::NullType, WifiAwareConnectionInfo>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::variant<nitro::NullType, WifiAwareConnectionInfo>& /* result */)>>(std::move(func))) {}
+    inline void call(std::variant<nitro::NullType, WifiAwareConnectionInfo> result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::variant<nitro::NullType, WifiAwareConnectionInfo>& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__variant_nitro__NullType__WifiAwareConnectionInfo_ create_Func_void_std__variant_nitro__NullType__WifiAwareConnectionInfo_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__variant_nitro__NullType__WifiAwareConnectionInfo__Wrapper wrap_Func_void_std__variant_nitro__NullType__WifiAwareConnectionInfo_(Func_void_std__variant_nitro__NullType__WifiAwareConnectionInfo_ value) noexcept {
+    return Func_void_std__variant_nitro__NullType__WifiAwareConnectionInfo__Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::vector<WifiAwarePairedDevice>
+  /**
+   * Specialized version of `std::vector<WifiAwarePairedDevice>`.
+   */
+  using std__vector_WifiAwarePairedDevice_ = std::vector<WifiAwarePairedDevice>;
+  inline std::vector<WifiAwarePairedDevice> create_std__vector_WifiAwarePairedDevice_(size_t size) noexcept {
+    std::vector<WifiAwarePairedDevice> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<std::vector<WifiAwarePairedDevice>>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<std::vector<WifiAwarePairedDevice>>>`.
+   */
+  using std__shared_ptr_Promise_std__vector_WifiAwarePairedDevice___ = std::shared_ptr<Promise<std::vector<WifiAwarePairedDevice>>>;
+  inline std::shared_ptr<Promise<std::vector<WifiAwarePairedDevice>>> create_std__shared_ptr_Promise_std__vector_WifiAwarePairedDevice___() noexcept {
+    return Promise<std::vector<WifiAwarePairedDevice>>::create();
+  }
+  inline PromiseHolder<std::vector<WifiAwarePairedDevice>> wrap_std__shared_ptr_Promise_std__vector_WifiAwarePairedDevice___(std::shared_ptr<Promise<std::vector<WifiAwarePairedDevice>>> promise) noexcept {
+    return PromiseHolder<std::vector<WifiAwarePairedDevice>>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const std::vector<WifiAwarePairedDevice>& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const std::vector<WifiAwarePairedDevice>&)>`.
+   */
+  using Func_void_std__vector_WifiAwarePairedDevice_ = std::function<void(const std::vector<WifiAwarePairedDevice>& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::vector<WifiAwarePairedDevice>& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__vector_WifiAwarePairedDevice__Wrapper final {
+  public:
+    explicit Func_void_std__vector_WifiAwarePairedDevice__Wrapper(std::function<void(const std::vector<WifiAwarePairedDevice>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::vector<WifiAwarePairedDevice>& /* result */)>>(std::move(func))) {}
+    inline void call(std::vector<WifiAwarePairedDevice> result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::vector<WifiAwarePairedDevice>& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__vector_WifiAwarePairedDevice_ create_Func_void_std__vector_WifiAwarePairedDevice_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__vector_WifiAwarePairedDevice__Wrapper wrap_Func_void_std__vector_WifiAwarePairedDevice_(Func_void_std__vector_WifiAwarePairedDevice_ value) noexcept {
+    return Func_void_std__vector_WifiAwarePairedDevice__Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridMunimWifiAwareSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridMunimWifiAwareSpec>`.
+   */
+  using std__shared_ptr_HybridMunimWifiAwareSpec_ = std::shared_ptr<HybridMunimWifiAwareSpec>;
+  std::shared_ptr<HybridMunimWifiAwareSpec> create_std__shared_ptr_HybridMunimWifiAwareSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridMunimWifiAwareSpec_(std__shared_ptr_HybridMunimWifiAwareSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridMunimWifiAwareSpec>
+  using std__weak_ptr_HybridMunimWifiAwareSpec_ = std::weak_ptr<HybridMunimWifiAwareSpec>;
+  inline std__weak_ptr_HybridMunimWifiAwareSpec_ weakify_std__shared_ptr_HybridMunimWifiAwareSpec_(const std::shared_ptr<HybridMunimWifiAwareSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<WifiAwareStatus>>>
+  using Result_std__shared_ptr_Promise_WifiAwareStatus___ = Result<std::shared_ptr<Promise<WifiAwareStatus>>>;
+  inline Result_std__shared_ptr_Promise_WifiAwareStatus___ create_Result_std__shared_ptr_Promise_WifiAwareStatus___(const std::shared_ptr<Promise<WifiAwareStatus>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<WifiAwareStatus>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_WifiAwareStatus___ create_Result_std__shared_ptr_Promise_WifiAwareStatus___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<WifiAwareStatus>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<WifiAwareConnectionOutcome>>>
+  using Result_std__shared_ptr_Promise_WifiAwareConnectionOutcome___ = Result<std::shared_ptr<Promise<WifiAwareConnectionOutcome>>>;
+  inline Result_std__shared_ptr_Promise_WifiAwareConnectionOutcome___ create_Result_std__shared_ptr_Promise_WifiAwareConnectionOutcome___(const std::shared_ptr<Promise<WifiAwareConnectionOutcome>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<WifiAwareConnectionOutcome>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_WifiAwareConnectionOutcome___ create_Result_std__shared_ptr_Promise_WifiAwareConnectionOutcome___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<WifiAwareConnectionOutcome>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<std::variant<nitro::NullType, WifiAwareConnectionInfo>>>>
+  using Result_std__shared_ptr_Promise_std__variant_nitro__NullType__WifiAwareConnectionInfo____ = Result<std::shared_ptr<Promise<std::variant<nitro::NullType, WifiAwareConnectionInfo>>>>;
+  inline Result_std__shared_ptr_Promise_std__variant_nitro__NullType__WifiAwareConnectionInfo____ create_Result_std__shared_ptr_Promise_std__variant_nitro__NullType__WifiAwareConnectionInfo____(const std::shared_ptr<Promise<std::variant<nitro::NullType, WifiAwareConnectionInfo>>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<std::variant<nitro::NullType, WifiAwareConnectionInfo>>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_std__variant_nitro__NullType__WifiAwareConnectionInfo____ create_Result_std__shared_ptr_Promise_std__variant_nitro__NullType__WifiAwareConnectionInfo____(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<std::variant<nitro::NullType, WifiAwareConnectionInfo>>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<std::vector<WifiAwarePairedDevice>>>>
+  using Result_std__shared_ptr_Promise_std__vector_WifiAwarePairedDevice____ = Result<std::shared_ptr<Promise<std::vector<WifiAwarePairedDevice>>>>;
+  inline Result_std__shared_ptr_Promise_std__vector_WifiAwarePairedDevice____ create_Result_std__shared_ptr_Promise_std__vector_WifiAwarePairedDevice____(const std::shared_ptr<Promise<std::vector<WifiAwarePairedDevice>>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<WifiAwarePairedDevice>>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_std__vector_WifiAwarePairedDevice____ create_Result_std__shared_ptr_Promise_std__vector_WifiAwarePairedDevice____(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<WifiAwarePairedDevice>>>>::withError(error);
   }
 
 } // namespace margelo::nitro::munimwifi::bridge::swift

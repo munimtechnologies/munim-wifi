@@ -31,6 +31,8 @@
 #include "JMloLinkState.hpp"
 #include "NetworkLinkProperties.hpp"
 #include "JNetworkLinkProperties.hpp"
+#include "NetworkTransport.hpp"
+#include "JNetworkTransport.hpp"
 
 namespace margelo::nitro::munimwifi {
 

@@ -18,8 +18,14 @@ public extension RttRangingResult {
   /**
    * Create a new instance of `RttRangingResult`.
    */
-  init(bssid: String, status: RttResultStatus, distanceMeters: Double?, distanceStdDevMeters: Double?, rssi: Double?, attemptedMeasurements: Double?, successfulMeasurements: Double?, oneSided: Bool, timestamp: Double) {
-    self.init(std.string(bssid), status, { () -> bridge.std__optional_double_ in
+  init(bssid: String, peerId: String?, status: RttResultStatus, distanceMeters: Double?, distanceStdDevMeters: Double?, rssi: Double?, attemptedMeasurements: Double?, successfulMeasurements: Double?, oneSided: Bool, timestamp: Double, measurementFrequencyMhz: Double?, measurementBandwidthMhz: Double?, ntb: Bool?) {
+    self.init(std.string(bssid), { () -> bridge.std__optional_std__string_ in
+      if let __unwrappedValue = peerId {
+        return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
+      } else {
+        return .init()
+      }
+    }(), status, { () -> bridge.std__optional_double_ in
       if let __unwrappedValue = distanceMeters {
         return bridge.create_std__optional_double_(__unwrappedValue)
       } else {
@@ -49,12 +55,42 @@ public extension RttRangingResult {
       } else {
         return .init()
       }
-    }(), oneSided, timestamp)
+    }(), oneSided, timestamp, { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = measurementFrequencyMhz {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = measurementBandwidthMhz {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = ntb {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }())
   }
 
   @inline(__always)
   var bssid: String {
     return String(self.__bssid)
+  }
+  
+  @inline(__always)
+  var peerId: String? {
+    return { () -> String? in
+      if bridge.has_value_std__optional_std__string_(self.__peerId) {
+        let __unwrapped = bridge.get_std__optional_std__string_(self.__peerId)
+        return String(__unwrapped)
+      } else {
+        return nil
+      }
+    }()
   }
   
   @inline(__always)
@@ -130,5 +166,41 @@ public extension RttRangingResult {
   @inline(__always)
   var timestamp: Double {
     return self.__timestamp
+  }
+  
+  @inline(__always)
+  var measurementFrequencyMhz: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__measurementFrequencyMhz) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__measurementFrequencyMhz)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var measurementBandwidthMhz: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__measurementBandwidthMhz) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__measurementBandwidthMhz)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var ntb: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__ntb) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__ntb)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
   }
 }

@@ -18,7 +18,7 @@ public extension EnterpriseCredentials {
   /**
    * Create a new instance of `EnterpriseCredentials`.
    */
-  init(method: EapMethod, phase2: EapPhase2Method?, identity: String?, anonymousIdentity: String?, password: String?, serverDomain: String?, trustedServerNames: [String]?, caCertificates: [String]?, clientCertificate: String?, clientCertificatePassword: String?, wpa3: Bool?) {
+  init(method: EapMethod, phase2: EapPhase2Method?, identity: String?, anonymousIdentity: String?, password: String?, serverDomain: String?, trustedServerNames: [String]?, caCertificates: [String]?, clientCertificate: String?, clientCertificatePassword: String?, wpa3: Bool?, tlsVersion: EapTlsVersion?) {
     self.init(method, { () -> bridge.std__optional_EapPhase2Method_ in
       if let __unwrappedValue = phase2 {
         return bridge.create_std__optional_EapPhase2Method_(__unwrappedValue)
@@ -88,6 +88,12 @@ public extension EnterpriseCredentials {
     }(), { () -> bridge.std__optional_bool_ in
       if let __unwrappedValue = wpa3 {
         return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_EapTlsVersion_ in
+      if let __unwrappedValue = tlsVersion {
+        return bridge.create_std__optional_EapTlsVersion_(__unwrappedValue)
       } else {
         return .init()
       }
@@ -210,6 +216,11 @@ public extension EnterpriseCredentials {
         return nil
       }
     }()
+  }
+  
+  @inline(__always)
+  var tlsVersion: EapTlsVersion? {
+    return (bridge.has_value_std__optional_EapTlsVersion_(self.__tlsVersion) ? bridge.get_std__optional_EapTlsVersion_(self.__tlsVersion) : nil)
   }
 }
 

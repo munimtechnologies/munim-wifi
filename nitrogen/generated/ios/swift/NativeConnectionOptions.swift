@@ -18,7 +18,7 @@ public extension NativeConnectionOptions {
   /**
    * Create a new instance of `NativeConnectionOptions`.
    */
-  init(ssid: String, securityType: WifiSecurityType, passphrase: String?, bssid: String?, timeout: Double?, bindProcess: Bool?, ssidPrefix: Bool?, enterprise: EnterpriseCredentials?, passpoint: PasspointConfig?) {
+  init(ssid: String, securityType: WifiSecurityType, passphrase: String?, bssid: String?, timeout: Double?, bindProcess: Bool?, ssidPrefix: Bool?, enterprise: EnterpriseCredentials?, passpoint: PasspointConfig?, hidden: Bool?, lifetimeDays: Double?, bandGhz: Double?, preferredFrequenciesMhz: [Double]?) {
     self.init(std.string(ssid), securityType, { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = passphrase {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
@@ -58,6 +58,36 @@ public extension NativeConnectionOptions {
     }(), { () -> bridge.std__optional_PasspointConfig_ in
       if let __unwrappedValue = passpoint {
         return bridge.create_std__optional_PasspointConfig_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = hidden {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = lifetimeDays {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = bandGhz {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_std__vector_double__ in
+      if let __unwrappedValue = preferredFrequenciesMhz {
+        return bridge.create_std__optional_std__vector_double__({ () -> bridge.std__vector_double_ in
+          var __vector = bridge.create_std__vector_double_(__unwrappedValue.count)
+          for __item in __unwrappedValue {
+            __vector.push_back(__item)
+          }
+          return __vector
+        }())
       } else {
         return .init()
       }
@@ -143,4 +173,65 @@ public extension NativeConnectionOptions {
   var passpoint: PasspointConfig? {
     return (bridge.has_value_std__optional_PasspointConfig_(self.__passpoint) ? bridge.get_std__optional_PasspointConfig_(self.__passpoint) : nil)
   }
+  
+  @inline(__always)
+  var hidden: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__hidden) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__hidden)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var lifetimeDays: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__lifetimeDays) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__lifetimeDays)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var bandGhz: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__bandGhz) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__bandGhz)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var preferredFrequenciesMhz: [Double]? {
+    return { () -> [Double]? in
+      if bridge.has_value_std__optional_std__vector_double__(self.__preferredFrequenciesMhz) {
+        let __unwrapped = bridge.get_std__optional_std__vector_double__(self.__preferredFrequenciesMhz)
+        return __nitroDoubleVectorToArray(__unwrapped)
+      } else {
+        return nil
+      }
+    }()
+  }
+}
+
+@inline(__always)
+fileprivate func __nitroDoubleVectorToArray(_ __vector: margelo.nitro.munimwifi.bridge.swift.std__vector_double_) -> [Double] {
+  var __result: [Double] = []
+  let __count = Int(__vector.size())
+  __result.reserveCapacity(__count)
+  var __index = 0
+  while __index < __count {
+    __result.append(__vector[__index])
+    __index += 1
+  }
+  return __result
 }

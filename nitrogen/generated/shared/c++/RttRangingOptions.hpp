@@ -44,10 +44,11 @@ namespace margelo::nitro::munimwifi {
     std::optional<std::vector<std::string>> bssids     SWIFT_PRIVATE;
     std::optional<bool> includeOneSided     SWIFT_PRIVATE;
     std::optional<double> timeout     SWIFT_PRIVATE;
+    std::optional<double> burstSize     SWIFT_PRIVATE;
 
   public:
     RttRangingOptions() = default;
-    explicit RttRangingOptions(std::optional<std::vector<std::string>> bssids, std::optional<bool> includeOneSided, std::optional<double> timeout): bssids(bssids), includeOneSided(includeOneSided), timeout(timeout) {}
+    explicit RttRangingOptions(std::optional<std::vector<std::string>> bssids, std::optional<bool> includeOneSided, std::optional<double> timeout, std::optional<double> burstSize): bssids(bssids), includeOneSided(includeOneSided), timeout(timeout), burstSize(burstSize) {}
 
   public:
     friend bool operator==(const RttRangingOptions& lhs, const RttRangingOptions& rhs) = default;
@@ -65,7 +66,8 @@ namespace margelo::nitro {
       return margelo::nitro::munimwifi::RttRangingOptions(
         JSIConverter<std::optional<std::vector<std::string>>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bssids"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "includeOneSided"))),
-        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "timeout")))
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "timeout"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "burstSize")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimwifi::RttRangingOptions& arg) {
@@ -73,6 +75,7 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "bssids"), JSIConverter<std::optional<std::vector<std::string>>>::toJSI(runtime, arg.bssids));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "includeOneSided"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.includeOneSided));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "timeout"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.timeout));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "burstSize"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.burstSize));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -86,6 +89,7 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<std::vector<std::string>>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bssids")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "includeOneSided")))) return false;
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "timeout")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "burstSize")))) return false;
       return true;
     }
   };

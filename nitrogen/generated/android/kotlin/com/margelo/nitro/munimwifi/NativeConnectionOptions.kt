@@ -44,7 +44,19 @@ data class NativeConnectionOptions(
   val enterprise: EnterpriseCredentials?,
   @DoNotStrip
   @Keep
-  val passpoint: PasspointConfig?
+  val passpoint: PasspointConfig?,
+  @DoNotStrip
+  @Keep
+  val hidden: Boolean?,
+  @DoNotStrip
+  @Keep
+  val lifetimeDays: Double?,
+  @DoNotStrip
+  @Keep
+  val bandGhz: Double?,
+  @DoNotStrip
+  @Keep
+  val preferredFrequenciesMhz: DoubleArray?
 ) {
   /* primary constructor */
 
@@ -60,6 +72,10 @@ data class NativeConnectionOptions(
       && Objects.deepEquals(this.ssidPrefix, other.ssidPrefix)
       && Objects.deepEquals(this.enterprise, other.enterprise)
       && Objects.deepEquals(this.passpoint, other.passpoint)
+      && Objects.deepEquals(this.hidden, other.hidden)
+      && Objects.deepEquals(this.lifetimeDays, other.lifetimeDays)
+      && Objects.deepEquals(this.bandGhz, other.bandGhz)
+      && Objects.deepEquals(this.preferredFrequenciesMhz, other.preferredFrequenciesMhz)
   }
 
   override fun hashCode(): Int {
@@ -72,7 +88,11 @@ data class NativeConnectionOptions(
       bindProcess,
       ssidPrefix,
       enterprise,
-      passpoint
+      passpoint,
+      hidden,
+      lifetimeDays,
+      bandGhz,
+      preferredFrequenciesMhz
     ).contentDeepHashCode()
   }
 
@@ -84,8 +104,8 @@ data class NativeConnectionOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(ssid: String, securityType: WifiSecurityType, passphrase: String?, bssid: String?, timeout: Double?, bindProcess: Boolean?, ssidPrefix: Boolean?, enterprise: EnterpriseCredentials?, passpoint: PasspointConfig?): NativeConnectionOptions {
-      return NativeConnectionOptions(ssid, securityType, passphrase, bssid, timeout, bindProcess, ssidPrefix, enterprise, passpoint)
+    private fun fromCpp(ssid: String, securityType: WifiSecurityType, passphrase: String?, bssid: String?, timeout: Double?, bindProcess: Boolean?, ssidPrefix: Boolean?, enterprise: EnterpriseCredentials?, passpoint: PasspointConfig?, hidden: Boolean?, lifetimeDays: Double?, bandGhz: Double?, preferredFrequenciesMhz: DoubleArray?): NativeConnectionOptions {
+      return NativeConnectionOptions(ssid, securityType, passphrase, bssid, timeout, bindProcess, ssidPrefix, enterprise, passpoint, hidden, lifetimeDays, bandGhz, preferredFrequenciesMhz)
     }
   }
 }

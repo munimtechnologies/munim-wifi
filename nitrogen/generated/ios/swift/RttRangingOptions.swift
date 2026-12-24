@@ -18,7 +18,7 @@ public extension RttRangingOptions {
   /**
    * Create a new instance of `RttRangingOptions`.
    */
-  init(bssids: [String]?, includeOneSided: Bool?, timeout: Double?) {
+  init(bssids: [String]?, includeOneSided: Bool?, timeout: Double?, burstSize: Double?) {
     self.init({ () -> bridge.std__optional_std__vector_std__string__ in
       if let __unwrappedValue = bssids {
         return bridge.create_std__optional_std__vector_std__string__({ () -> bridge.std__vector_std__string_ in
@@ -39,6 +39,12 @@ public extension RttRangingOptions {
       }
     }(), { () -> bridge.std__optional_double_ in
       if let __unwrappedValue = timeout {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = burstSize {
         return bridge.create_std__optional_double_(__unwrappedValue)
       } else {
         return .init()
@@ -75,6 +81,18 @@ public extension RttRangingOptions {
     return { () -> Double? in
       if bridge.has_value_std__optional_double_(self.__timeout) {
         let __unwrapped = bridge.get_std__optional_double_(self.__timeout)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var burstSize: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__burstSize) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__burstSize)
         return __unwrapped
       } else {
         return nil

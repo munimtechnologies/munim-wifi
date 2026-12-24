@@ -34,6 +34,9 @@ target_sources(
   ../nitrogen/generated/android/MunimWifiOnLoad.cpp
   # Shared Nitrogen C++ sources
   ../nitrogen/generated/shared/c++/HybridMunimWifiSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridMunimWifiAccessorySpec.cpp
+  ../nitrogen/generated/shared/c++/HybridMunimWifiAwareSpec.cpp
+  ../nitrogen/generated/shared/c++/HybridMunimWifiDirectSpec.cpp
   # Android-specific Nitrogen C++ sources
   ../nitrogen/generated/android/c++/JHybridMunimWifiSpec.cpp
   ../nitrogen/generated/android/c++/JVariant_NullType_Double.cpp
@@ -42,6 +45,11 @@ target_sources(
   ../nitrogen/generated/android/c++/JVariant_NullType_WifiNetwork.cpp
   ../nitrogen/generated/android/c++/JVariant_NullType_CurrentNetworkInfo.cpp
   ../nitrogen/generated/android/c++/JVariant_NullType_IPAddressInfo.cpp
+  ../nitrogen/generated/android/c++/JHybridMunimWifiAwareSpec.cpp
+  ../nitrogen/generated/android/c++/JVariant_NullType_WifiAwareConnectionInfo.cpp
+  ../nitrogen/generated/android/c++/JHybridMunimWifiDirectSpec.cpp
+  ../nitrogen/generated/android/c++/JVariant_NullType_WifiDirectGroup.cpp
+  ../nitrogen/generated/android/c++/JVariant_NullType_WifiDirectDevice.cpp
 )
 
 # From node_modules/react-native/ReactAndroid/cmake-utils/folly-flags.cmake

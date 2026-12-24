@@ -25,14 +25,14 @@ public extension SuggestionStatus {
         self = .unsupported
       case "failed":
         self = .failed
+      case "notFound":
+        self = .notfound
       case "added":
         self = .added
       case "alreadyExists":
         self = .alreadyexists
       case "removed":
         self = .removed
-      case "notFound":
-        self = .notfound
       case "inactive":
         self = .inactive
       default:
@@ -53,14 +53,14 @@ public extension SuggestionStatus {
         return "unsupported"
       case .failed:
         return "failed"
+      case .notfound:
+        return "notFound"
       case .added:
         return "added"
       case .alreadyexists:
         return "alreadyExists"
       case .removed:
         return "removed"
-      case .notfound:
-        return "notFound"
       case .inactive:
         return "inactive"
     }

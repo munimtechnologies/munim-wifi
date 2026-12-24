@@ -77,12 +77,18 @@ namespace margelo::nitro::munimwifi {
     std::shared_ptr<Promise<SuggestionOutcome>> getNetworkSuggestionStatus(const NativeNetworkSuggestionOptions& options) override;
     bool startSuggestionConnectionListener(const std::function<void(const SuggestionConnectionEvent& /* event */)>& onEvent) override;
     void stopSuggestionConnectionListener() override;
+    bool startSuggestionApprovalListener(const std::function<void(SuggestionApprovalStatus /* status */)>& onStatus) override;
+    void stopSuggestionApprovalListener() override;
+    std::shared_ptr<Promise<ConnectionOutcome>> requestMultiInternetNetwork(const MultiInternetOptions& options) override;
+    std::shared_ptr<Promise<ConnectionOutcome>> provisionWithEasyConnect(const std::string& uri) override;
     std::shared_ptr<Promise<HotspotOutcome>> startLocalOnlyHotspot() override;
+    std::shared_ptr<Promise<HotspotOutcome>> startConfiguredHotspot(const HotspotOptions& options) override;
     std::shared_ptr<Promise<HotspotOutcome>> stopLocalOnlyHotspot(const std::string& reservationId) override;
     std::shared_ptr<Promise<bool>> disconnect() override;
     std::shared_ptr<Promise<std::variant<nitro::NullType, std::string>>> getIPAddress() override;
     std::shared_ptr<Promise<std::variant<nitro::NullType, IPAddressInfo>>> getIPAddresses() override;
     std::shared_ptr<Promise<WifiCapabilityStatus>> getWifiCapabilityStatus() override;
+    std::shared_ptr<Promise<WifiFeatures>> getWifiFeatures() override;
     std::shared_ptr<Promise<ScanThrottleStatus>> getScanThrottleStatus() override;
     std::shared_ptr<Promise<RttRangingOutcome>> rangeToAccessPoints(const RttRangingOptions& options) override;
     std::shared_ptr<Promise<NetworkDiagnostics>> getNetworkDiagnostics() override;

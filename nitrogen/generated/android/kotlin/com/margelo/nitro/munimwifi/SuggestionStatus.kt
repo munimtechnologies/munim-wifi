@@ -20,10 +20,10 @@ enum class SuggestionStatus(@DoNotStrip @Keep val value: Int) {
   ACTIVE(1),
   UNSUPPORTED(2),
   FAILED(3),
-  ADDED(4),
-  ALREADYEXISTS(5),
-  REMOVED(6),
-  NOTFOUND(7),
+  NOTFOUND(4),
+  ADDED(5),
+  ALREADYEXISTS(6),
+  REMOVED(7),
   INACTIVE(8);
 
   companion object

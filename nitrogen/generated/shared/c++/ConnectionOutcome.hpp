@@ -32,11 +32,14 @@
 namespace margelo::nitro::munimwifi { enum class ConnectionStatus; }
 // Forward declaration of `ConnectionMode` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class ConnectionMode; }
+// Forward declaration of `ConnectionFailureReason` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class ConnectionFailureReason; }
 
 #include "ConnectionStatus.hpp"
 #include "ConnectionMode.hpp"
 #include <string>
 #include <optional>
+#include "ConnectionFailureReason.hpp"
 
 namespace margelo::nitro::munimwifi {
 
@@ -52,10 +55,11 @@ namespace margelo::nitro::munimwifi {
     std::optional<std::string> configurationId     SWIFT_PRIVATE;
     bool boundProcess     SWIFT_PRIVATE;
     std::optional<std::string> message     SWIFT_PRIVATE;
+    std::optional<ConnectionFailureReason> failureReason     SWIFT_PRIVATE;
 
   public:
     ConnectionOutcome() = default;
-    explicit ConnectionOutcome(ConnectionStatus status, ConnectionMode mode, std::optional<std::string> ssid, std::optional<std::string> leaseId, std::optional<std::string> configurationId, bool boundProcess, std::optional<std::string> message): status(status), mode(mode), ssid(ssid), leaseId(leaseId), configurationId(configurationId), boundProcess(boundProcess), message(message) {}
+    explicit ConnectionOutcome(ConnectionStatus status, ConnectionMode mode, std::optional<std::string> ssid, std::optional<std::string> leaseId, std::optional<std::string> configurationId, bool boundProcess, std::optional<std::string> message, std::optional<ConnectionFailureReason> failureReason): status(status), mode(mode), ssid(ssid), leaseId(leaseId), configurationId(configurationId), boundProcess(boundProcess), message(message), failureReason(failureReason) {}
 
   public:
     friend bool operator==(const ConnectionOutcome& lhs, const ConnectionOutcome& rhs) = default;
@@ -77,7 +81,8 @@ namespace margelo::nitro {
         JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "leaseId"))),
         JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "configurationId"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "boundProcess"))),
-        JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "message")))
+        JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "message"))),
+        JSIConverter<std::optional<margelo::nitro::munimwifi::ConnectionFailureReason>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "failureReason")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimwifi::ConnectionOutcome& arg) {
@@ -89,6 +94,7 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "configurationId"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.configurationId));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "boundProcess"), JSIConverter<bool>::toJSI(runtime, arg.boundProcess));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "message"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.message));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "failureReason"), JSIConverter<std::optional<margelo::nitro::munimwifi::ConnectionFailureReason>>::toJSI(runtime, arg.failureReason));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -106,6 +112,7 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "configurationId")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "boundProcess")))) return false;
       if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "message")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::munimwifi::ConnectionFailureReason>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "failureReason")))) return false;
       return true;
     }
   };

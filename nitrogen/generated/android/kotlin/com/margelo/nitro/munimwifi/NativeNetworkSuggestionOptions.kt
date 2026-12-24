@@ -41,7 +41,28 @@ data class NativeNetworkSuggestionOptions(
   val enterprise: EnterpriseCredentials?,
   @DoNotStrip
   @Keep
-  val passpoint: PasspointConfig?
+  val passpoint: PasspointConfig?,
+  @DoNotStrip
+  @Keep
+  val priority: Double?,
+  @DoNotStrip
+  @Keep
+  val priorityGroup: Double?,
+  @DoNotStrip
+  @Keep
+  val metered: Boolean?,
+  @DoNotStrip
+  @Keep
+  val autojoin: Boolean?,
+  @DoNotStrip
+  @Keep
+  val shareCredentialsWithUser: Boolean?,
+  @DoNotStrip
+  @Keep
+  val nonPersistentMac: Boolean?,
+  @DoNotStrip
+  @Keep
+  val wifi7Enabled: Boolean?
 ) {
   /* primary constructor */
 
@@ -56,6 +77,13 @@ data class NativeNetworkSuggestionOptions(
       && Objects.deepEquals(this.appInteractionRequired, other.appInteractionRequired)
       && Objects.deepEquals(this.enterprise, other.enterprise)
       && Objects.deepEquals(this.passpoint, other.passpoint)
+      && Objects.deepEquals(this.priority, other.priority)
+      && Objects.deepEquals(this.priorityGroup, other.priorityGroup)
+      && Objects.deepEquals(this.metered, other.metered)
+      && Objects.deepEquals(this.autojoin, other.autojoin)
+      && Objects.deepEquals(this.shareCredentialsWithUser, other.shareCredentialsWithUser)
+      && Objects.deepEquals(this.nonPersistentMac, other.nonPersistentMac)
+      && Objects.deepEquals(this.wifi7Enabled, other.wifi7Enabled)
   }
 
   override fun hashCode(): Int {
@@ -67,7 +95,14 @@ data class NativeNetworkSuggestionOptions(
       hidden,
       appInteractionRequired,
       enterprise,
-      passpoint
+      passpoint,
+      priority,
+      priorityGroup,
+      metered,
+      autojoin,
+      shareCredentialsWithUser,
+      nonPersistentMac,
+      wifi7Enabled
     ).contentDeepHashCode()
   }
 
@@ -79,8 +114,8 @@ data class NativeNetworkSuggestionOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(ssid: String, securityType: WifiSecurityType, passphrase: String?, bssid: String?, hidden: Boolean?, appInteractionRequired: Boolean?, enterprise: EnterpriseCredentials?, passpoint: PasspointConfig?): NativeNetworkSuggestionOptions {
-      return NativeNetworkSuggestionOptions(ssid, securityType, passphrase, bssid, hidden, appInteractionRequired, enterprise, passpoint)
+    private fun fromCpp(ssid: String, securityType: WifiSecurityType, passphrase: String?, bssid: String?, hidden: Boolean?, appInteractionRequired: Boolean?, enterprise: EnterpriseCredentials?, passpoint: PasspointConfig?, priority: Double?, priorityGroup: Double?, metered: Boolean?, autojoin: Boolean?, shareCredentialsWithUser: Boolean?, nonPersistentMac: Boolean?, wifi7Enabled: Boolean?): NativeNetworkSuggestionOptions {
+      return NativeNetworkSuggestionOptions(ssid, securityType, passphrase, bssid, hidden, appInteractionRequired, enterprise, passpoint, priority, priorityGroup, metered, autojoin, shareCredentialsWithUser, nonPersistentMac, wifi7Enabled)
     }
   }
 }

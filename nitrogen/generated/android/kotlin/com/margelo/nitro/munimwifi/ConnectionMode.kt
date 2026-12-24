@@ -18,7 +18,9 @@ import com.facebook.proguard.annotations.DoNotStrip
 enum class ConnectionMode(@DoNotStrip @Keep val value: Int) {
   LOCALNETWORK(0),
   MANAGEDCONFIGURATION(1),
-  USERSAVEDNETWORK(2);
+  USERSAVEDNETWORK(2),
+  MULTIINTERNET(3),
+  EASYCONNECT(4);
 
   companion object
 }

@@ -36,12 +36,18 @@ public protocol HybridMunimWifiSpec_protocol: HybridObject {
   func getNetworkSuggestionStatus(options: NativeNetworkSuggestionOptions) throws -> Promise<SuggestionOutcome>
   func startSuggestionConnectionListener(onEvent: @escaping (_ event: SuggestionConnectionEvent) -> Void) throws -> Bool
   func stopSuggestionConnectionListener() throws -> Void
+  func startSuggestionApprovalListener(onStatus: @escaping (_ status: SuggestionApprovalStatus) -> Void) throws -> Bool
+  func stopSuggestionApprovalListener() throws -> Void
+  func requestMultiInternetNetwork(options: MultiInternetOptions) throws -> Promise<ConnectionOutcome>
+  func provisionWithEasyConnect(uri: String) throws -> Promise<ConnectionOutcome>
   func startLocalOnlyHotspot() throws -> Promise<HotspotOutcome>
+  func startConfiguredHotspot(options: HotspotOptions) throws -> Promise<HotspotOutcome>
   func stopLocalOnlyHotspot(reservationId: String) throws -> Promise<HotspotOutcome>
   func disconnect() throws -> Promise<Bool>
   func getIPAddress() throws -> Promise<Variant_NullType_String>
   func getIPAddresses() throws -> Promise<Variant_NullType_IPAddressInfo>
   func getWifiCapabilityStatus() throws -> Promise<WifiCapabilityStatus>
+  func getWifiFeatures() throws -> Promise<WifiFeatures>
   func getScanThrottleStatus() throws -> Promise<ScanThrottleStatus>
   func rangeToAccessPoints(options: RttRangingOptions) throws -> Promise<RttRangingOutcome>
   func getNetworkDiagnostics() throws -> Promise<NetworkDiagnostics>

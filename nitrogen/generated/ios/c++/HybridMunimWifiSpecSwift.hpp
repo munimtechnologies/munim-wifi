@@ -42,6 +42,8 @@ namespace margelo::nitro::munimwifi { struct ConnectionOutcome; }
 namespace margelo::nitro::munimwifi { enum class ConnectionStatus; }
 // Forward declaration of `ConnectionMode` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class ConnectionMode; }
+// Forward declaration of `ConnectionFailureReason` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class ConnectionFailureReason; }
 // Forward declaration of `NativeConnectionOptions` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct NativeConnectionOptions; }
 // Forward declaration of `EnterpriseCredentials` to properly resolve imports.
@@ -50,6 +52,8 @@ namespace margelo::nitro::munimwifi { struct EnterpriseCredentials; }
 namespace margelo::nitro::munimwifi { enum class EapMethod; }
 // Forward declaration of `EapPhase2Method` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class EapPhase2Method; }
+// Forward declaration of `EapTlsVersion` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class EapTlsVersion; }
 // Forward declaration of `PasspointConfig` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct PasspointConfig; }
 // Forward declaration of `SuggestionOutcome` to properly resolve imports.
@@ -64,10 +68,16 @@ namespace margelo::nitro::munimwifi { struct SuggestionConnectionEvent; }
 namespace margelo::nitro::munimwifi { enum class SuggestionConnectionEventType; }
 // Forward declaration of `SuggestionFailureReason` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class SuggestionFailureReason; }
+// Forward declaration of `SuggestionApprovalStatus` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class SuggestionApprovalStatus; }
+// Forward declaration of `MultiInternetOptions` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct MultiInternetOptions; }
 // Forward declaration of `HotspotOutcome` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct HotspotOutcome; }
 // Forward declaration of `HotspotStatus` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class HotspotStatus; }
+// Forward declaration of `HotspotOptions` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct HotspotOptions; }
 // Forward declaration of `IPAddressInfo` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct IPAddressInfo; }
 // Forward declaration of `WifiCapabilityStatus` to properly resolve imports.
@@ -76,6 +86,10 @@ namespace margelo::nitro::munimwifi { struct WifiCapabilityStatus; }
 namespace margelo::nitro::munimwifi { enum class CapabilityAvailability; }
 // Forward declaration of `PermissionState` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class PermissionState; }
+// Forward declaration of `WifiFeatures` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiFeatures; }
+// Forward declaration of `MultiInternetMode` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class MultiInternetMode; }
 // Forward declaration of `ScanThrottleStatus` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct ScanThrottleStatus; }
 // Forward declaration of `RttRangingOutcome` to properly resolve imports.
@@ -94,6 +108,8 @@ namespace margelo::nitro::munimwifi { struct NetworkDiagnostics; }
 namespace margelo::nitro::munimwifi { enum class NetworkState; }
 // Forward declaration of `NetworkLinkProperties` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct NetworkLinkProperties; }
+// Forward declaration of `NetworkTransport` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class NetworkTransport; }
 // Forward declaration of `ReachabilityOptions` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct ReachabilityOptions; }
 // Forward declaration of `WifiStateEvent` to properly resolve imports.
@@ -129,10 +145,12 @@ namespace margelo::nitro::munimwifi { struct ServiceTxtEntry; }
 #include "ConnectionOutcome.hpp"
 #include "ConnectionStatus.hpp"
 #include "ConnectionMode.hpp"
+#include "ConnectionFailureReason.hpp"
 #include "NativeConnectionOptions.hpp"
 #include "EnterpriseCredentials.hpp"
 #include "EapMethod.hpp"
 #include "EapPhase2Method.hpp"
+#include "EapTlsVersion.hpp"
 #include "PasspointConfig.hpp"
 #include "SuggestionOutcome.hpp"
 #include "SuggestionStatus.hpp"
@@ -140,12 +158,17 @@ namespace margelo::nitro::munimwifi { struct ServiceTxtEntry; }
 #include "SuggestionConnectionEvent.hpp"
 #include "SuggestionConnectionEventType.hpp"
 #include "SuggestionFailureReason.hpp"
+#include "SuggestionApprovalStatus.hpp"
+#include "MultiInternetOptions.hpp"
 #include "HotspotOutcome.hpp"
 #include "HotspotStatus.hpp"
+#include "HotspotOptions.hpp"
 #include "IPAddressInfo.hpp"
 #include "WifiCapabilityStatus.hpp"
 #include "CapabilityAvailability.hpp"
 #include "PermissionState.hpp"
+#include "WifiFeatures.hpp"
+#include "MultiInternetMode.hpp"
 #include "ScanThrottleStatus.hpp"
 #include "RttRangingOutcome.hpp"
 #include "RttRangingStatus.hpp"
@@ -155,6 +178,7 @@ namespace margelo::nitro::munimwifi { struct ServiceTxtEntry; }
 #include "NetworkDiagnostics.hpp"
 #include "NetworkState.hpp"
 #include "NetworkLinkProperties.hpp"
+#include "NetworkTransport.hpp"
 #include "ReachabilityOptions.hpp"
 #include "WifiStateEvent.hpp"
 #include "WifiRadioState.hpp"
@@ -390,8 +414,46 @@ namespace margelo::nitro::munimwifi {
         std::rethrow_exception(__result.error());
       }
     }
+    inline bool startSuggestionApprovalListener(const std::function<void(SuggestionApprovalStatus /* status */)>& onStatus) override {
+      auto __result = _swiftPart.startSuggestionApprovalListener(onStatus);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline void stopSuggestionApprovalListener() override {
+      auto __result = _swiftPart.stopSuggestionApprovalListener();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline std::shared_ptr<Promise<ConnectionOutcome>> requestMultiInternetNetwork(const MultiInternetOptions& options) override {
+      auto __result = _swiftPart.requestMultiInternetNetwork(std::forward<decltype(options)>(options));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<ConnectionOutcome>> provisionWithEasyConnect(const std::string& uri) override {
+      auto __result = _swiftPart.provisionWithEasyConnect(uri);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
     inline std::shared_ptr<Promise<HotspotOutcome>> startLocalOnlyHotspot() override {
       auto __result = _swiftPart.startLocalOnlyHotspot();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<HotspotOutcome>> startConfiguredHotspot(const HotspotOptions& options) override {
+      auto __result = _swiftPart.startConfiguredHotspot(std::forward<decltype(options)>(options));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
@@ -432,6 +494,14 @@ namespace margelo::nitro::munimwifi {
     }
     inline std::shared_ptr<Promise<WifiCapabilityStatus>> getWifiCapabilityStatus() override {
       auto __result = _swiftPart.getWifiCapabilityStatus();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<WifiFeatures>> getWifiFeatures() override {
+      auto __result = _swiftPart.getWifiFeatures();
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

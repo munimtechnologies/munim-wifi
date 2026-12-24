@@ -33,10 +33,10 @@ namespace margelo::nitro::munimwifi {
     ACTIVE      SWIFT_NAME(active) = 1,
     UNSUPPORTED      SWIFT_NAME(unsupported) = 2,
     FAILED      SWIFT_NAME(failed) = 3,
-    ADDED      SWIFT_NAME(added) = 4,
-    ALREADYEXISTS      SWIFT_NAME(alreadyexists) = 5,
-    REMOVED      SWIFT_NAME(removed) = 6,
-    NOTFOUND      SWIFT_NAME(notfound) = 7,
+    NOTFOUND      SWIFT_NAME(notfound) = 4,
+    ADDED      SWIFT_NAME(added) = 5,
+    ALREADYEXISTS      SWIFT_NAME(alreadyexists) = 6,
+    REMOVED      SWIFT_NAME(removed) = 7,
     INACTIVE      SWIFT_NAME(inactive) = 8,
   } CLOSED_ENUM;
 
@@ -54,10 +54,10 @@ namespace margelo::nitro {
         case hashString("active"): return margelo::nitro::munimwifi::SuggestionStatus::ACTIVE;
         case hashString("unsupported"): return margelo::nitro::munimwifi::SuggestionStatus::UNSUPPORTED;
         case hashString("failed"): return margelo::nitro::munimwifi::SuggestionStatus::FAILED;
+        case hashString("notFound"): return margelo::nitro::munimwifi::SuggestionStatus::NOTFOUND;
         case hashString("added"): return margelo::nitro::munimwifi::SuggestionStatus::ADDED;
         case hashString("alreadyExists"): return margelo::nitro::munimwifi::SuggestionStatus::ALREADYEXISTS;
         case hashString("removed"): return margelo::nitro::munimwifi::SuggestionStatus::REMOVED;
-        case hashString("notFound"): return margelo::nitro::munimwifi::SuggestionStatus::NOTFOUND;
         case hashString("inactive"): return margelo::nitro::munimwifi::SuggestionStatus::INACTIVE;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum SuggestionStatus - invalid value!");
@@ -69,10 +69,10 @@ namespace margelo::nitro {
         case margelo::nitro::munimwifi::SuggestionStatus::ACTIVE: return JSIConverter<std::string>::toJSI(runtime, "active");
         case margelo::nitro::munimwifi::SuggestionStatus::UNSUPPORTED: return JSIConverter<std::string>::toJSI(runtime, "unsupported");
         case margelo::nitro::munimwifi::SuggestionStatus::FAILED: return JSIConverter<std::string>::toJSI(runtime, "failed");
+        case margelo::nitro::munimwifi::SuggestionStatus::NOTFOUND: return JSIConverter<std::string>::toJSI(runtime, "notFound");
         case margelo::nitro::munimwifi::SuggestionStatus::ADDED: return JSIConverter<std::string>::toJSI(runtime, "added");
         case margelo::nitro::munimwifi::SuggestionStatus::ALREADYEXISTS: return JSIConverter<std::string>::toJSI(runtime, "alreadyExists");
         case margelo::nitro::munimwifi::SuggestionStatus::REMOVED: return JSIConverter<std::string>::toJSI(runtime, "removed");
-        case margelo::nitro::munimwifi::SuggestionStatus::NOTFOUND: return JSIConverter<std::string>::toJSI(runtime, "notFound");
         case margelo::nitro::munimwifi::SuggestionStatus::INACTIVE: return JSIConverter<std::string>::toJSI(runtime, "inactive");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert SuggestionStatus to JS - invalid value: "
@@ -89,10 +89,10 @@ namespace margelo::nitro {
         case hashString("active"):
         case hashString("unsupported"):
         case hashString("failed"):
+        case hashString("notFound"):
         case hashString("added"):
         case hashString("alreadyExists"):
         case hashString("removed"):
-        case hashString("notFound"):
         case hashString("inactive"):
           return true;
         default:

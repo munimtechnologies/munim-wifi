@@ -36,6 +36,8 @@ namespace margelo::nitro::munimwifi {
       static const auto clazz = javaClassStatic();
       static const auto fieldBssid = clazz->getField<jni::JString>("bssid");
       jni::local_ref<jni::JString> bssid = this->getFieldValue(fieldBssid);
+      static const auto fieldPeerId = clazz->getField<jni::JString>("peerId");
+      jni::local_ref<jni::JString> peerId = this->getFieldValue(fieldPeerId);
       static const auto fieldStatus = clazz->getField<JRttResultStatus>("status");
       jni::local_ref<JRttResultStatus> status = this->getFieldValue(fieldStatus);
       static const auto fieldDistanceMeters = clazz->getField<jni::JDouble>("distanceMeters");
@@ -52,8 +54,15 @@ namespace margelo::nitro::munimwifi {
       jboolean oneSided = this->getFieldValue(fieldOneSided);
       static const auto fieldTimestamp = clazz->getField<double>("timestamp");
       double timestamp = this->getFieldValue(fieldTimestamp);
+      static const auto fieldMeasurementFrequencyMhz = clazz->getField<jni::JDouble>("measurementFrequencyMhz");
+      jni::local_ref<jni::JDouble> measurementFrequencyMhz = this->getFieldValue(fieldMeasurementFrequencyMhz);
+      static const auto fieldMeasurementBandwidthMhz = clazz->getField<jni::JDouble>("measurementBandwidthMhz");
+      jni::local_ref<jni::JDouble> measurementBandwidthMhz = this->getFieldValue(fieldMeasurementBandwidthMhz);
+      static const auto fieldNtb = clazz->getField<jni::JBoolean>("ntb");
+      jni::local_ref<jni::JBoolean> ntb = this->getFieldValue(fieldNtb);
       return RttRangingResult(
         bssid->toStdString(),
+        peerId != nullptr ? std::make_optional(peerId->toStdString()) : std::nullopt,
         status->toCpp(),
         distanceMeters != nullptr ? std::make_optional(distanceMeters->value()) : std::nullopt,
         distanceStdDevMeters != nullptr ? std::make_optional(distanceStdDevMeters->value()) : std::nullopt,
@@ -61,7 +70,10 @@ namespace margelo::nitro::munimwifi {
         attemptedMeasurements != nullptr ? std::make_optional(attemptedMeasurements->value()) : std::nullopt,
         successfulMeasurements != nullptr ? std::make_optional(successfulMeasurements->value()) : std::nullopt,
         static_cast<bool>(oneSided),
-        timestamp
+        timestamp,
+        measurementFrequencyMhz != nullptr ? std::make_optional(measurementFrequencyMhz->value()) : std::nullopt,
+        measurementBandwidthMhz != nullptr ? std::make_optional(measurementBandwidthMhz->value()) : std::nullopt,
+        ntb != nullptr ? std::make_optional(static_cast<bool>(ntb->value())) : std::nullopt
       );
     }
 
@@ -71,12 +83,13 @@ namespace margelo::nitro::munimwifi {
      */
     [[maybe_unused]]
     static jni::local_ref<JRttRangingResult::javaobject> fromCpp(const RttRangingResult& value) {
-      using JSignature = JRttRangingResult(jni::alias_ref<jni::JString>, jni::alias_ref<JRttResultStatus>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jboolean, double);
+      using JSignature = JRttRangingResult(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<JRttResultStatus>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jboolean, double, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JBoolean>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
         clazz,
         jni::make_jstring(value.bssid),
+        value.peerId.has_value() ? jni::make_jstring(value.peerId.value()) : nullptr,
         JRttResultStatus::fromCpp(value.status),
         value.distanceMeters.has_value() ? jni::JDouble::valueOf(value.distanceMeters.value()) : nullptr,
         value.distanceStdDevMeters.has_value() ? jni::JDouble::valueOf(value.distanceStdDevMeters.value()) : nullptr,
@@ -84,7 +97,10 @@ namespace margelo::nitro::munimwifi {
         value.attemptedMeasurements.has_value() ? jni::JDouble::valueOf(value.attemptedMeasurements.value()) : nullptr,
         value.successfulMeasurements.has_value() ? jni::JDouble::valueOf(value.successfulMeasurements.value()) : nullptr,
         value.oneSided,
-        value.timestamp
+        value.timestamp,
+        value.measurementFrequencyMhz.has_value() ? jni::JDouble::valueOf(value.measurementFrequencyMhz.value()) : nullptr,
+        value.measurementBandwidthMhz.has_value() ? jni::JDouble::valueOf(value.measurementBandwidthMhz.value()) : nullptr,
+        value.ntb.has_value() ? jni::JBoolean::valueOf(value.ntb.value()) : nullptr
       );
     }
   };

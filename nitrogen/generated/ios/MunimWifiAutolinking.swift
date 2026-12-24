@@ -19,4 +19,20 @@ public final class MunimWifiAutolinking {
       return __cxxWrapped.getCxxPart()
     }()
   }
+  
+  public static func createMunimWifiAware() -> bridge.std__shared_ptr_HybridMunimWifiAwareSpec_ {
+    let hybridObject = HybridMunimWifiAware()
+    return { () -> bridge.std__shared_ptr_HybridMunimWifiAwareSpec_ in
+      let __cxxWrapped = hybridObject.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }()
+  }
+  
+  public static func createMunimWifiAccessory() -> bridge.std__shared_ptr_HybridMunimWifiAccessorySpec_ {
+    let hybridObject = HybridMunimWifiAccessory()
+    return { () -> bridge.std__shared_ptr_HybridMunimWifiAccessorySpec_ in
+      let __cxxWrapped = hybridObject.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }()
+  }
 }

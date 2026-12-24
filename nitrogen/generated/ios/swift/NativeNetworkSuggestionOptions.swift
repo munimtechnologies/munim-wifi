@@ -18,7 +18,7 @@ public extension NativeNetworkSuggestionOptions {
   /**
    * Create a new instance of `NativeNetworkSuggestionOptions`.
    */
-  init(ssid: String, securityType: WifiSecurityType, passphrase: String?, bssid: String?, hidden: Bool?, appInteractionRequired: Bool?, enterprise: EnterpriseCredentials?, passpoint: PasspointConfig?) {
+  init(ssid: String, securityType: WifiSecurityType, passphrase: String?, bssid: String?, hidden: Bool?, appInteractionRequired: Bool?, enterprise: EnterpriseCredentials?, passpoint: PasspointConfig?, priority: Double?, priorityGroup: Double?, metered: Bool?, autojoin: Bool?, shareCredentialsWithUser: Bool?, nonPersistentMac: Bool?, wifi7Enabled: Bool?) {
     self.init(std.string(ssid), securityType, { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = passphrase {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
@@ -52,6 +52,48 @@ public extension NativeNetworkSuggestionOptions {
     }(), { () -> bridge.std__optional_PasspointConfig_ in
       if let __unwrappedValue = passpoint {
         return bridge.create_std__optional_PasspointConfig_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = priority {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = priorityGroup {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = metered {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = autojoin {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = shareCredentialsWithUser {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = nonPersistentMac {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = wifi7Enabled {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
       } else {
         return .init()
       }
@@ -124,5 +166,89 @@ public extension NativeNetworkSuggestionOptions {
   @inline(__always)
   var passpoint: PasspointConfig? {
     return (bridge.has_value_std__optional_PasspointConfig_(self.__passpoint) ? bridge.get_std__optional_PasspointConfig_(self.__passpoint) : nil)
+  }
+  
+  @inline(__always)
+  var priority: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__priority) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__priority)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var priorityGroup: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__priorityGroup) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__priorityGroup)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var metered: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__metered) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__metered)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var autojoin: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__autojoin) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__autojoin)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var shareCredentialsWithUser: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__shareCredentialsWithUser) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__shareCredentialsWithUser)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var nonPersistentMac: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__nonPersistentMac) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__nonPersistentMac)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var wifi7Enabled: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__wifi7Enabled) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__wifi7Enabled)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
   }
 }

@@ -41,7 +41,22 @@ data class NetworkDiagnostics(
   val currentNetwork: CurrentNetworkInfo?,
   @DoNotStrip
   @Keep
-  val linkProperties: NetworkLinkProperties?
+  val linkProperties: NetworkLinkProperties?,
+  @DoNotStrip
+  @Keep
+  val transports: Array<NetworkTransport>?,
+  @DoNotStrip
+  @Keep
+  val signalStrength: Double?,
+  @DoNotStrip
+  @Keep
+  val downstreamBandwidthKbps: Double?,
+  @DoNotStrip
+  @Keep
+  val upstreamBandwidthKbps: Double?,
+  @DoNotStrip
+  @Keep
+  val bandwidthConstrained: Boolean?
 ) {
   /* primary constructor */
 
@@ -56,6 +71,11 @@ data class NetworkDiagnostics(
       && Objects.deepEquals(this.constrained, other.constrained)
       && Objects.deepEquals(this.currentNetwork, other.currentNetwork)
       && Objects.deepEquals(this.linkProperties, other.linkProperties)
+      && Objects.deepEquals(this.transports, other.transports)
+      && Objects.deepEquals(this.signalStrength, other.signalStrength)
+      && Objects.deepEquals(this.downstreamBandwidthKbps, other.downstreamBandwidthKbps)
+      && Objects.deepEquals(this.upstreamBandwidthKbps, other.upstreamBandwidthKbps)
+      && Objects.deepEquals(this.bandwidthConstrained, other.bandwidthConstrained)
   }
 
   override fun hashCode(): Int {
@@ -67,7 +87,12 @@ data class NetworkDiagnostics(
       metered,
       constrained,
       currentNetwork,
-      linkProperties
+      linkProperties,
+      transports,
+      signalStrength,
+      downstreamBandwidthKbps,
+      upstreamBandwidthKbps,
+      bandwidthConstrained
     ).contentDeepHashCode()
   }
 
@@ -79,8 +104,8 @@ data class NetworkDiagnostics(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(timestamp: Double, state: NetworkState, validated: Boolean?, captivePortal: Boolean?, metered: Boolean?, constrained: Boolean?, currentNetwork: CurrentNetworkInfo?, linkProperties: NetworkLinkProperties?): NetworkDiagnostics {
-      return NetworkDiagnostics(timestamp, state, validated, captivePortal, metered, constrained, currentNetwork, linkProperties)
+    private fun fromCpp(timestamp: Double, state: NetworkState, validated: Boolean?, captivePortal: Boolean?, metered: Boolean?, constrained: Boolean?, currentNetwork: CurrentNetworkInfo?, linkProperties: NetworkLinkProperties?, transports: Array<NetworkTransport>?, signalStrength: Double?, downstreamBandwidthKbps: Double?, upstreamBandwidthKbps: Double?, bandwidthConstrained: Boolean?): NetworkDiagnostics {
+      return NetworkDiagnostics(timestamp, state, validated, captivePortal, metered, constrained, currentNetwork, linkProperties, transports, signalStrength, downstreamBandwidthKbps, upstreamBandwidthKbps, bandwidthConstrained)
     }
   }
 }

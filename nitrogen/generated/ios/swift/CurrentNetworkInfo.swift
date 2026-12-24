@@ -18,7 +18,7 @@ public extension CurrentNetworkInfo {
   /**
    * Create a new instance of `CurrentNetworkInfo`.
    */
-  init(ssid: String, bssid: String, securityType: WifiSecurityType, ipAddress: String?, ipv6Addresses: [String]?, subnetMask: String?, subnetPrefixLength: Double?, gateway: String?, dnsServers: [String]?, rssi: Double?, linkSpeedMbps: Double?, txLinkSpeedMbps: Double?, rxLinkSpeedMbps: Double?, maxTxLinkSpeedMbps: Double?, maxRxLinkSpeedMbps: Double?, frequency: Double?, channel: Double?, bandGhz: Double?, wifiStandard: WifiStandard?, hiddenSsid: Bool?, apMldMacAddress: String?, mloLinks: [MloLink]?) {
+  init(ssid: String, bssid: String, securityType: WifiSecurityType, ipAddress: String?, ipv6Addresses: [String]?, subnetMask: String?, subnetPrefixLength: Double?, gateway: String?, dnsServers: [String]?, rssi: Double?, linkSpeedMbps: Double?, txLinkSpeedMbps: Double?, rxLinkSpeedMbps: Double?, maxTxLinkSpeedMbps: Double?, maxRxLinkSpeedMbps: Double?, frequency: Double?, channel: Double?, bandGhz: Double?, wifiStandard: WifiStandard?, hiddenSsid: Bool?, apMldMacAddress: String?, mloLinks: [MloLink]?, apMloLinkId: Double?, passpointFqdn: String?, passpointProviderName: String?) {
     self.init(std.string(ssid), std.string(bssid), securityType, { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = ipAddress {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
@@ -148,6 +148,24 @@ public extension CurrentNetworkInfo {
           }
           return __vector
         }())
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = apMloLinkId {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_std__string_ in
+      if let __unwrappedValue = passpointFqdn {
+        return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_std__string_ in
+      if let __unwrappedValue = passpointProviderName {
+        return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
       } else {
         return .init()
       }
@@ -384,6 +402,42 @@ public extension CurrentNetworkInfo {
       if bridge.has_value_std__optional_std__vector_MloLink__(self.__mloLinks) {
         let __unwrapped = bridge.get_std__optional_std__vector_MloLink__(self.__mloLinks)
         return __unwrapped.map({ __item in __item })
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var apMloLinkId: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__apMloLinkId) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__apMloLinkId)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var passpointFqdn: String? {
+    return { () -> String? in
+      if bridge.has_value_std__optional_std__string_(self.__passpointFqdn) {
+        let __unwrapped = bridge.get_std__optional_std__string_(self.__passpointFqdn)
+        return String(__unwrapped)
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var passpointProviderName: String? {
+    return { () -> String? in
+      if bridge.has_value_std__optional_std__string_(self.__passpointProviderName) {
+        let __unwrapped = bridge.get_std__optional_std__string_(self.__passpointProviderName)
+        return String(__unwrapped)
       } else {
         return nil
       }

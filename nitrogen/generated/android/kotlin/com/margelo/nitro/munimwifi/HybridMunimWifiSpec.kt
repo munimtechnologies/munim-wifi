@@ -133,9 +133,34 @@ abstract class HybridMunimWifiSpec: HybridObject() {
   @Keep
   abstract fun stopSuggestionConnectionListener(): Unit
   
+  abstract fun startSuggestionApprovalListener(onStatus: (status: SuggestionApprovalStatus) -> Unit): Boolean
+  
+  @DoNotStrip
+  @Keep
+  private fun startSuggestionApprovalListener_cxx(onStatus: Func_void_SuggestionApprovalStatus): Boolean {
+    val __result = startSuggestionApprovalListener(onStatus)
+    return __result
+  }
+  
+  @DoNotStrip
+  @Keep
+  abstract fun stopSuggestionApprovalListener(): Unit
+  
+  @DoNotStrip
+  @Keep
+  abstract fun requestMultiInternetNetwork(options: MultiInternetOptions): Promise<ConnectionOutcome>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun provisionWithEasyConnect(uri: String): Promise<ConnectionOutcome>
+  
   @DoNotStrip
   @Keep
   abstract fun startLocalOnlyHotspot(): Promise<HotspotOutcome>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun startConfiguredHotspot(options: HotspotOptions): Promise<HotspotOutcome>
   
   @DoNotStrip
   @Keep
@@ -156,6 +181,10 @@ abstract class HybridMunimWifiSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun getWifiCapabilityStatus(): Promise<WifiCapabilityStatus>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun getWifiFeatures(): Promise<WifiFeatures>
   
   @DoNotStrip
   @Keep

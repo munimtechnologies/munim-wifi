@@ -10,8 +10,10 @@
 #include <fbjni/fbjni.h>
 #include "ConnectionOutcome.hpp"
 
+#include "ConnectionFailureReason.hpp"
 #include "ConnectionMode.hpp"
 #include "ConnectionStatus.hpp"
+#include "JConnectionFailureReason.hpp"
 #include "JConnectionMode.hpp"
 #include "JConnectionStatus.hpp"
 #include <optional>
@@ -50,6 +52,8 @@ namespace margelo::nitro::munimwifi {
       jboolean boundProcess = this->getFieldValue(fieldBoundProcess);
       static const auto fieldMessage = clazz->getField<jni::JString>("message");
       jni::local_ref<jni::JString> message = this->getFieldValue(fieldMessage);
+      static const auto fieldFailureReason = clazz->getField<JConnectionFailureReason>("failureReason");
+      jni::local_ref<JConnectionFailureReason> failureReason = this->getFieldValue(fieldFailureReason);
       return ConnectionOutcome(
         status->toCpp(),
         mode->toCpp(),
@@ -57,7 +61,8 @@ namespace margelo::nitro::munimwifi {
         leaseId != nullptr ? std::make_optional(leaseId->toStdString()) : std::nullopt,
         configurationId != nullptr ? std::make_optional(configurationId->toStdString()) : std::nullopt,
         static_cast<bool>(boundProcess),
-        message != nullptr ? std::make_optional(message->toStdString()) : std::nullopt
+        message != nullptr ? std::make_optional(message->toStdString()) : std::nullopt,
+        failureReason != nullptr ? std::make_optional(failureReason->toCpp()) : std::nullopt
       );
     }
 
@@ -67,7 +72,7 @@ namespace margelo::nitro::munimwifi {
      */
     [[maybe_unused]]
     static jni::local_ref<JConnectionOutcome::javaobject> fromCpp(const ConnectionOutcome& value) {
-      using JSignature = JConnectionOutcome(jni::alias_ref<JConnectionStatus>, jni::alias_ref<JConnectionMode>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jboolean, jni::alias_ref<jni::JString>);
+      using JSignature = JConnectionOutcome(jni::alias_ref<JConnectionStatus>, jni::alias_ref<JConnectionMode>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jboolean, jni::alias_ref<jni::JString>, jni::alias_ref<JConnectionFailureReason>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -78,7 +83,8 @@ namespace margelo::nitro::munimwifi {
         value.leaseId.has_value() ? jni::make_jstring(value.leaseId.value()) : nullptr,
         value.configurationId.has_value() ? jni::make_jstring(value.configurationId.value()) : nullptr,
         value.boundProcess,
-        value.message.has_value() ? jni::make_jstring(value.message.value()) : nullptr
+        value.message.has_value() ? jni::make_jstring(value.message.value()) : nullptr,
+        value.failureReason.has_value() ? JConnectionFailureReason::fromCpp(value.failureReason.value()) : nullptr
       );
     }
   };

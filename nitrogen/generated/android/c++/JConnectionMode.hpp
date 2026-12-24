@@ -51,6 +51,12 @@ namespace margelo::nitro::munimwifi {
         case ConnectionMode::USERSAVEDNETWORK:
           static const auto fieldUSERSAVEDNETWORK = clazz->getStaticField<JConnectionMode>("USERSAVEDNETWORK");
           return clazz->getStaticFieldValue(fieldUSERSAVEDNETWORK);
+        case ConnectionMode::MULTIINTERNET:
+          static const auto fieldMULTIINTERNET = clazz->getStaticField<JConnectionMode>("MULTIINTERNET");
+          return clazz->getStaticFieldValue(fieldMULTIINTERNET);
+        case ConnectionMode::EASYCONNECT:
+          static const auto fieldEASYCONNECT = clazz->getStaticField<JConnectionMode>("EASYCONNECT");
+          return clazz->getStaticFieldValue(fieldEASYCONNECT);
         default:
           std::string stringValue = std::to_string(static_cast<int>(value));
           throw std::invalid_argument("Invalid enum value (" + stringValue + "!");
