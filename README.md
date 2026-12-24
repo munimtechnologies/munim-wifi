@@ -70,6 +70,9 @@
 - [Permissions and OS Behavior](#permissions-and-os-behavior)
 - [⚡ Quick Start](#-quick-start)
 - [🔧 API Reference](#-api-reference)
+- [Wi-Fi Aware](#wi-fi-aware)
+- [Wi-Fi Direct](#wi-fi-direct)
+- [Wi-Fi accessories](#wi-fi-accessories-accessorysetupkit)
 - [📖 Usage Examples](#-usage-examples)
 - [🔍 Troubleshooting](#-troubleshooting)
 - [👏 Contributing](#-contributing)
@@ -110,6 +113,12 @@
 - 🌍 **Internet Reachability:** OS-validated reachability plus an optional HTTP probe.
 - ✅ **Explicit Failures:** Invalid options, missing permissions, disabled Wi-Fi, timeouts, and unsupported WEP flows reject clearly.
 
+### Device to Device
+
+- 🤝 **Wi-Fi Aware (NAN):** Publish and find services, pair, message, measure distance and open byte connections without an access point: Android 8+ and iOS 26+.
+- 🔀 **Wi-Fi Direct:** Discover devices and services, connect, and create or join groups on Android.
+- 📷 **Wi-Fi accessories:** Set up and join gadgets that run their own network through AccessorySetupKit on iOS 18+.
+
 ### Additional Features
 
 - 📱 **Cross-platform:** One TypeScript API with honest platform-specific results.
@@ -135,7 +144,15 @@
 | Subnet mask / prefix | ✅ | ✅ | `subnetMask`, `subnetPrefixLength`; gateway and DNS are Android-only. |
 | Wi-Fi RTT ranging | ❌ `unsupported` | ✅ Android 9+ with RTT hardware | `rangeToAccessPoints()`; one-sided RTT on Android 12+. |
 | Scan throttle status / cached scans | ❌ (no scan API) | ✅ | `getScanThrottleStatus()`, `scanNetworks({ maxAge })`. |
-| Wi-Fi Aware (NAN) | ❌ | ❌ | Reported by `getWifiCapabilityStatus().wifiAware`; no API yet. |
+| Wi-Fi Aware: publish, subscribe, connections | ✅ iOS 26+ (entitlement) | ✅ Android 8+; connections 10+ | `publishWifiAwareService()`, `subscribeToWifiAwareService()`, `connectWifiAwarePeer()`. |
+| Wi-Fi Aware: messages | ❌ `unsupported` | ✅ Android 8+ | `sendWifiAwareMessage()`; use a connection on iOS. |
+| Wi-Fi Aware: pairing | ✅ System screen | ✅ Android 14+, in-app; framework-run on API 37.2+ | `presentWifiAwarePairing()` on iOS; `requestWifiAwarePairing()` on Android. |
+| Wi-Fi Aware: ranging | ❌ `unsupported` | ✅ Android 9+ with RTT hardware | `rangeToWifiAwarePeers()`, `minDistanceMeters`/`maxDistanceMeters`. |
+| Wi-Fi Direct | ❌ `unsupported` | ✅ | Apple offers no API. Peers, groups, DNS-SD services, connection events. |
+| Wi-Fi accessories (AccessorySetupKit) | ✅ iOS 18+ | ❌ `unsupported` | `showWifiAccessoryPicker()`, `joinWifiAccessory()`. |
+| Wi-Fi feature checks | ❌ (`available: false`) | ✅ | `getWifiFeatures()`: standards, bands, WPA3, concurrency. |
+| Second internet network | ❌ `unsupported` | ✅ Android 13+ on capable devices | `requestMultiInternetNetwork()`. |
+| Easy Connect (DPP) | ❌ `unsupported` | ✅ Android 10+ on capable devices | `provisionWithEasyConnect()` opens the system screen. |
 | Capabilities/security | ⚠️ Security state only | ✅ | iOS does not expose Android-style capability strings. |
 | Current network | ✅ | ✅ | Values can be hidden by permissions or OS privacy behavior. |
 | Local IPv4/IPv6 addresses | ✅ | ✅ | `getIPAddress()` (IPv4) and `getIPAddresses()` (IPv4 + IPv6). |
@@ -148,6 +165,8 @@
 | Persistent configuration | ✅ `NEHotspotConfiguration` | ⚠️ Via network suggestion | `configureNetwork()`. |
 | Network suggestions | ❌ `unsupported` outcome | ✅ Android 10+ | `NEHotspotConfiguration` is the iOS analog. |
 | Suggestion connection events | ❌ | ✅ Android 10+ | Post-connection broadcast; failures on Android 11+. |
+| Suggestion approval events | ❌ | ✅ Android 12+ | `addSuggestionApprovalListener()`. |
+| Hidden networks | ✅ iOS 13+ | ✅ Android 10+ | `hidden: true`. |
 | WPA2/WPA3-Enterprise | ✅ PEAP/TTLS/TLS/FAST | ✅ PEAP/TTLS/TLS/PWD/SIM/AKA/AKA' | `security: { type: 'enterprise', eap }`. |
 | Passpoint (Hotspot 2.0) | ✅ | ✅ Android 11+ (suggestions) | `security: { type: 'passpoint', passpoint, eap }`. |
 | SSID-prefix join | ✅ iOS 13+ | ⚠️ `requestLocalNetwork` only | `ssidPrefix: true`. |
@@ -158,8 +177,8 @@
 | Wi-Fi on/off events | ⚠️ Wi-Fi path usable | ✅ Android 16 listener, broadcast below | `addWifiStateListener()`. |
 | Internet reachability | ✅ `NWPath` | ✅ `NET_CAPABILITY_VALIDATED` | Optional HTTP probe on both. |
 | Wi-Fi settings intent | ❌ | ✅ Android 10+ | `requestUserSavedNetwork()` opens the system panel. |
-| Local-only hotspot | ❌ | ✅ Android 8+ | Returns generated SSID/passphrase/security. |
-| Network diagnostics | ⚠️ Path-level | ✅ Capability + link level | `validated`/`captivePortal` are Android-only. |
+| Local-only hotspot | ❌ | ✅ Android 8+ | Returns generated SSID/passphrase/security. Band/channel on Android 16+, name/passphrase on API 36.1+. |
+| Network diagnostics | ⚠️ Path-level | ✅ Capability + link level | `validated`/`captivePortal`, signal and bandwidth estimates are Android-only. |
 | Network observer | ✅ `NWPathMonitor` | ✅ Default network callback | Continuous `NetworkDiagnostics` updates. |
 | Capability report | ✅ | ✅ | `getWifiCapabilityStatus()` includes permission states. |
 
@@ -211,6 +230,10 @@ All plugin options:
     "locationPermission": "Allow this app to find nearby Wi-Fi networks.",
     "localNetworkPermission": "Allow this app to find devices on your local network.",
     "bonjourServices": ["_http._tcp", "_ipp._tcp"],
+    "ios": {
+      "wifiAware": ["_example._tcp"],
+      "accessorySetup": true
+    },
     "android": {
       "locationOnAndroid13Plus": true,
       "neverForLocation": true,
@@ -223,6 +246,8 @@ All plugin options:
 - `locationPermission`: iOS `NSLocationWhenInUseUsageDescription`.
 - `localNetworkPermission`: iOS `NSLocalNetworkUsageDescription`.
 - `bonjourServices`: service types for `startServiceDiscovery()`, added to `NSBonjourServices` next to `_munimwifi._tcp` (used by `requestLocalNetworkPermission()`).
+- `ios.wifiAware` (off by default): [Wi-Fi Aware](#wi-fi-aware) services. A list declares each service for both roles; `{ "publish": [...], "subscribe": [...] }` declares them separately. Adds `WiFiAwareServices` and the `com.apple.developer.wifi-aware` entitlement, so the app's App ID needs the Wi-Fi Aware capability. Leave it out and nothing about signing changes.
+- `ios.accessorySetup` (off by default): adds `"WiFi"` to `NSAccessorySetupKitSupports` for [Wi-Fi accessories](#wi-fi-accessories-accessorysetupkit).
 - `android.locationOnAndroid13Plus` (default `true`): keep `ACCESS_FINE_LOCATION` on Android 13+ so `getCurrentNetwork()` can read the connected SSID/BSSID. Set `false` to cap location at API 32; scanning then needs only Nearby Wi-Fi Devices.
 - `android.neverForLocation` (default `true`): declare `NEARBY_WIFI_DEVICES` with `usesPermissionFlags="neverForLocation"`. Set `false` only if your app derives physical location from Wi-Fi scans (scans then also need location on Android 13+).
 - `android.localNetworkPermission` (default `true`): keep Android 17's `ACCESS_LOCAL_NETWORK`. Set `false` to strip it from the merged manifest, for example when you only use `showPicker` discovery.
@@ -254,6 +279,30 @@ Add a location usage message to `Info.plist`:
 ```xml
 <key>NSLocationWhenInUseUsageDescription</key>
 <string>This app uses location permission to access Wi-Fi information.</string>
+```
+
+For Wi-Fi Aware (iOS 26+), also enable the Wi-Fi Aware capability with Publish, Subscribe or both, and declare every service. iOS ends apps that declare a malformed name or a service without a role:
+
+```xml
+<key>WiFiAwareServices</key>
+<dict>
+  <key>_example._tcp</key>
+  <dict>
+    <key>Publishable</key>
+    <dict/>
+    <key>Subscribable</key>
+    <dict/>
+  </dict>
+</dict>
+```
+
+For Wi-Fi accessories (iOS 18+), add:
+
+```xml
+<key>NSAccessorySetupKitSupports</key>
+<array>
+  <string>WiFi</string>
+</array>
 ```
 
 ### Android Setup
@@ -314,6 +363,8 @@ Apple's `NEHotspotNetwork.fetchCurrent()` returns a network only when the app ha
 | `connectToNetwork`, `requestLocalNetwork` | `NEARBY_WIFI_DEVICES` | none | none (legacy `WifiManager`) | Hotspot Configuration entitlement |
 | `configureNetwork`, suggestions | none (`CHANGE_WIFI_STATE`) | none | unsupported | Hotspot Configuration entitlement |
 | Suggestion connection events | `ACCESS_FINE_LOCATION` | `ACCESS_FINE_LOCATION` | unsupported | unsupported |
+| Wi-Fi Aware sessions, Wi-Fi Direct | `NEARBY_WIFI_DEVICES` | `ACCESS_FINE_LOCATION` | `ACCESS_FINE_LOCATION` | Aware: Wi-Fi Aware entitlement + `WiFiAwareServices`; no prompt besides pairing |
+| Wi-Fi accessories | unsupported | unsupported | unsupported | `NSAccessorySetupKitSupports`; joining needs the Hotspot Configuration entitlement |
 | `startLocalOnlyHotspot` | `NEARBY_WIFI_DEVICES` (plus location without `neverForLocation`) | `ACCESS_FINE_LOCATION` | `ACCESS_FINE_LOCATION` | unsupported |
 | `startServiceDiscovery` | none (Android 17+, target API 37+: `ACCESS_LOCAL_NETWORK`, or `showPicker: true`) | none | none | Local Network permission + `NSBonjourServices` entry |
 | `isInternetReachable({ probeUrl })` to a LAN address | none (Android 17+, target API 37+: `ACCESS_LOCAL_NETWORK`) | none | none | Local Network permission |
@@ -580,10 +631,12 @@ Requests a temporary, app-scoped connection to a nearby network.
 - Android 10+: `WifiNetworkSpecifier` + `ConnectivityManager.requestNetwork`. Set `bindProcess: true` to route this process's traffic through the network. The returned `leaseId` releases the request later.
 - iOS: `NEHotspotConfiguration` with `joinOnce: true`. The returned `leaseId` is the SSID.
 
-**Parameters:** `{ ssid, security, bssid?, timeout?, bindProcess?, ssidPrefix? }` where `security` is one of
+**Parameters:** `{ ssid, security, bssid?, timeout?, bindProcess?, ssidPrefix?, hidden?, bandGhz?, preferredFrequenciesMhz? }` where `security` is one of
 `{ type: 'open' } | { type: 'owe' } | { type: 'wep', passphrase } | { type: 'wpa2', passphrase } | { type: 'wpa3', passphrase } | { type: 'enterprise', eap } | { type: 'passpoint', passpoint, eap }`.
 
 - `ssidPrefix: true` joins the first network whose SSID starts with `ssid` (iOS 13+ `NEHotspotConfiguration(ssidPrefix:)` for open/WEP/WPA personal; Android `setSsidPattern` with `PATTERN_PREFIX`).
+- `hidden: true` finds networks that do not broadcast their SSID (iOS 13+, Android 10+).
+- `bandGhz` (Android 12+) limits the request to 2.4, 5, 6 or 60 GHz. `preferredFrequenciesMhz` (Android 14+) are scanned first, which connects faster.
 - Enterprise works on both platforms (Android through `setWpa2EnterpriseConfig`/`setWpa3Enterprise…`); Passpoint is `unsupported` for Android local requests (use suggestions).
 
 ```typescript
@@ -603,17 +656,17 @@ await requestLocalNetwork({
 })
 ```
 
-`EnterpriseCredentials`: `method` (`'peap' | 'ttls' | 'tls' | 'fast' | 'pwd' | 'sim' | 'aka' | 'akaPrime'`), `phase2?` (`'none' | 'pap' | 'chap' | 'mschap' | 'mschapv2' | 'gtc' | 'eap'`), `identity?`, `anonymousIdentity?`, `password?`, `serverDomain?` (Android `domainSuffixMatch`, iOS trusted server name), `trustedServerNames?` (iOS), `caCertificates?` (base64 DER or PEM), `clientCertificate?` (base64 PKCS#12, required for TLS) + `clientCertificatePassword?`, `wpa3?` (Android). iOS supports peap/ttls/tls/fast and imports certificates/identities into the app keychain (as `NEHotspotEAPSettings` requires). Android supports peap/ttls/tls/pwd/sim/aka/akaPrime; Android 11+ rejects enterprise suggestions without server validation (`caCertificates` + `serverDomain`).
+`EnterpriseCredentials`: `method` (`'peap' | 'ttls' | 'tls' | 'fast' | 'pwd' | 'sim' | 'aka' | 'akaPrime'`), `phase2?` (`'none' | 'pap' | 'chap' | 'mschap' | 'mschapv2' | 'gtc' | 'eap'`), `identity?`, `anonymousIdentity?`, `password?`, `serverDomain?` (Android `domainSuffixMatch`, iOS trusted server name), `trustedServerNames?` (iOS), `caCertificates?` (base64 DER or PEM), `clientCertificate?` (base64 PKCS#12, required for TLS) + `clientCertificatePassword?`, `wpa3?` (Android), `tlsVersion?` (`'tls10' | 'tls11' | 'tls12' | 'tls13'`: the minimum version on Android 14+, the preferred one up to 1.2 on iOS). iOS supports peap/ttls/tls/fast and imports certificates/identities into the app keychain (as `NEHotspotEAPSettings` requires). Android supports peap/ttls/tls/pwd/sim/aka/akaPrime; Android 11+ rejects enterprise suggestions without server validation (`caCertificates` + `serverDomain`).
 
 `PasspointConfig`: `domainName`, `friendlyName?`, `realm?`, `naiRealmNames?`, `roamingConsortiumOIs?` (hex), `mccAndMncs?`, `roamingEnabled?` (iOS). For Passpoint the `ssid` is only an identifier; the configuration ID is the domain name. Android Passpoint credentials: TTLS (username/password), TLS (PKCS#12) or SIM/AKA (`mccAndMncs` required).
 
-**Returns:** `Promise<ConnectionOutcome>` — `status: 'connected'` on success with `mode: 'localNetwork'`.
+**Returns:** `Promise<ConnectionOutcome>` — `status: 'connected'` on success with `mode: 'localNetwork'`. Failures carry `failureReason` where the OS gives one: Android 14+ (`'association' | 'authentication' | 'ipProvisioning' | 'notFound' | 'noResponse' | 'userRejected' | 'unknown'`) and iOS (`'userRejected' | 'invalidConfiguration' | 'unknown'`).
 
 #### `configureNetwork(options)`
 
 Persists a network configuration.
 
-- iOS: persistent `NEHotspotConfiguration` (`configurationId` is the SSID, or the domain for Passpoint). Supports `ssidPrefix`, enterprise and Passpoint.
+- iOS: persistent `NEHotspotConfiguration` (`configurationId` is the SSID, or the domain for Passpoint). Supports `ssidPrefix`, `hidden`, enterprise and Passpoint. `lifetimeDays` (1–365) makes iOS drop the configuration after that many days.
 - Android 10+: routed through a network suggestion, since Android has no direct managed-configuration equivalent. `ssidPrefix` resolves `unsupported`.
 
 **Returns:** `Promise<ConnectionOutcome>` — `status: 'configured'` with `mode: 'managedConfiguration'`.
@@ -635,7 +688,7 @@ iOS: `NEHotspotConfigurationManager.getConfiguredSSIDs()` (configurations this a
 
 #### `addNetworkSuggestion(options)` / `removeNetworkSuggestion(options)` / `getNetworkSuggestionStatus(options)`
 
-Android 10+ `WifiManager` network suggestions with `open`, `owe`, `wpa2`, `wpa3`, `enterprise` and (Android 11+) `passpoint` support plus `hidden` and `appInteractionRequired` flags. Status values include `'added' | 'alreadyExists' | 'removed' | 'notFound' | 'active' | 'inactive'`. On iOS these resolve `status: 'unsupported'` — `NEHotspotConfiguration` (`configureNetwork`) is the closest analog.
+Android 10+ `WifiManager` network suggestions with `open`, `owe`, `wpa2`, `wpa3`, `enterprise` and (Android 11+) `passpoint` support plus `hidden` and `appInteractionRequired` flags. Further options: `priority` and `metered` (Android 10+), `autojoin` and `shareCredentialsWithUser` (11+), `priorityGroup` and `nonPersistentMac` (12+), `wifi7Enabled` (15+); older versions ignore the ones they lack. Status values include `'added' | 'alreadyExists' | 'removed' | 'notFound' | 'active' | 'inactive'`. On iOS these resolve `status: 'unsupported'` — `NEHotspotConfiguration` (`configureNetwork`) is the closest analog.
 
 **Returns:** `Promise<SuggestionOutcome>`
 
@@ -646,9 +699,27 @@ Android 10+: `callback({ type, ssid?, failureReason?, message? })` for
 
 **Returns:** an unsubscribe function, or `null` on iOS and Android 9 and below.
 
-#### `startLocalOnlyHotspot()` / `stopLocalOnlyHotspot(reservationId)`
+#### `addSuggestionApprovalListener(callback)`
 
-Android 8+ local-only hotspot (requires Nearby Wi-Fi Devices on Android 13+, location below). The outcome carries the generated `ssid`, `passphrase`, and `securityType`. iOS resolves `status: 'unsupported'`.
+Android 12+: `callback(status)` with `'pending' | 'approvedByUser' | 'rejectedByUser' | 'approvedByCarrierPrivilege' | 'unknown'`, first the current status and then every change. Suggestions of an app the user rejected are never used.
+
+**Returns:** an unsubscribe function, or `null` on iOS and Android 11 and below.
+
+#### `requestMultiInternetNetwork(options)`
+
+Android 13+ on devices that can hold two internet Wi-Fi networks at once (`getWifiFeatures().multiInternet`): connects to a second network, on the band in `{ bandGhz, bindProcess?, timeout? }`. The device picks it among the networks it already knows, saved or suggested. Resolves `'connected'` with a `leaseId` for `releaseConnection()`, `'unsupported'` elsewhere.
+
+**Returns:** `Promise<ConnectionOutcome>` with `mode: 'multiInternet'`.
+
+#### `provisionWithEasyConnect(uri)`
+
+Android 10+ with Wi-Fi Easy Connect: pass the `DPP:` URI from a gadget's QR code. The system screen lets the user pick a saved network and sends it to the gadget; your app never sees the password. Resolves `'presented'`.
+
+**Returns:** `Promise<ConnectionOutcome>` with `mode: 'easyConnect'`.
+
+#### `startLocalOnlyHotspot(options?)` / `stopLocalOnlyHotspot(reservationId)`
+
+Android 8+ local-only hotspot (requires Nearby Wi-Fi Devices on Android 13+, location below). The outcome carries the `ssid`, `passphrase`, and `securityType`. `options` choose `bandGhz` and `channel` on Android 16+ and `ssid`, `passphrase` and `security` (`'open' | 'wpa2' | 'wpa3'`) on API 36.1+; where the OS cannot apply them the call resolves `'unsupported'` instead of starting something else. iOS resolves `status: 'unsupported'`.
 
 **Returns:** `Promise<HotspotOutcome>`
 
@@ -662,12 +733,19 @@ Reports per-capability availability (`scan`, `localNetworkRequest`, `managedConf
 
 **Returns:** `Promise<WifiCapabilityStatus>`
 
+#### `getWifiFeatures()`
+
+Android: what the hardware and OS support: `supportedStandards`, `supportedBandsGhz`, WPA3 variants, Enhanced Open, Passpoint, Easy Connect, TLS 1.3, and concurrency (`stationAndHotspot`, `localOnlyConcurrency`, `multiInternet`, `dualBandSimultaneous`, …). A field is absent where the Android version cannot answer. iOS has no such query and resolves `available: false` with empty lists.
+
+**Returns:** `Promise<WifiFeatures>`
+
 #### `getNetworkDiagnostics()`
 
 One-shot snapshot of the default network.
 
 - Android: `NetworkCapabilities` (`validated`, `captivePortal`, `metered`, `constrained`) plus `LinkProperties` (interface, addresses, DNS servers, routes, MTU).
 - iOS: `NWPathMonitor` (`metered` from `isExpensive`, `constrained` from `isConstrained`); `validated`/`captivePortal` are not detectable and stay unset.
+- Both: `transports` (`'wifi'`, `'cellular'`, `'ethernet'`, `'vpn'`, …) and `bandwidthConstrained` for very limited links such as satellite (Android 16+, iOS 26+). Android adds `signalStrength` (10+) and the OS estimates `downstreamBandwidthKbps`/`upstreamBandwidthKbps`.
 
 **Returns:** `Promise<NetworkDiagnostics>`
 
@@ -730,6 +808,131 @@ Android 17+ (apps targeting API 37+): requests `ACCESS_LOCAL_NETWORK` and resolv
 `true` when an error (or an `onError` message string) means local network access is blocked: Android 17 without `ACCESS_LOCAL_NETWORK`, or iOS Local Network privacy off. Matches the `LOCAL_NETWORK_PERMISSION_DENIED` phrase (`'local network permission denied'`).
 
 **Returns:** `Promise<PermissionState>`
+
+### Wi-Fi Aware
+
+Wi-Fi Aware (Neighbor Awareness Networking) lets nearby devices find each other and exchange data directly, with no access point. One device **publishes** a service, others **subscribe** to it.
+
+```typescript
+import {
+  connectWifiAwarePeer,
+  publishWifiAwareService,
+  sendWifiAwareData,
+  subscribeToWifiAwareService,
+  wifiBytesToString,
+} from 'munim-wifi'
+
+// Device A
+await publishWifiAwareService(
+  { serviceName: '_example._tcp', acceptConnections: true, passphrase: 'correct horse battery' },
+  (event) => {
+    if (event.type === 'connectionData') console.log(wifiBytesToString(event.data!))
+  }
+)
+
+// Device B
+const session = await subscribeToWifiAwareService({ serviceName: '_example._tcp' }, async (event) => {
+  if (event.type !== 'peerFound') return
+  const connection = await connectWifiAwarePeer(event.sessionId, event.peerId!, {
+    passphrase: 'correct horse battery',
+  })
+  if (connection.status === 'success') await sendWifiAwareData(connection.connectionId!, 'hello')
+})
+if (session.status !== 'success') console.warn(session.message)
+```
+
+Operations resolve `{ status, id?, message? }` with `status` `'success' | 'unsupported' | 'unavailable' | 'permissionDenied' | 'cancelled' | 'failed'`; they reject only for invalid arguments. Data can be a string (sent as UTF-8), an `ArrayBuffer` or a typed array, and arrives as an `ArrayBuffer`.
+
+**How the platforms differ**
+
+- **iOS 26+** (iPhone 12 and later, recent iPads) talks only to **paired** devices. Open `presentWifiAwarePairing(service, 'publish')` on one device and `(service, 'subscribe')` on the other; the user confirms a PIN once. Services must be declared (config plugin `ios.wifiAware`). Connections are encrypted by the pairing, so `passphrase` is ignored. Publishing, subscribing and connections work; messages, service info, match filters and ranging do not exist.
+- **Android 8+** devices with the hardware find everyone who offers the service. `passphrase` encrypts the connection; **without one anybody nearby can connect and read along**. Connections need Android 10+, and accepting any peer (`acceptConnections`) Android 12+. On Android 10–11 the publisher calls `connectWifiAwarePeer()` too, after the subscriber sent it a message.
+- Both platforms use plain TCP over the Wi-Fi Aware link. Connections between an iPhone and an Android phone have not been tested.
+- Wi-Fi Aware shares the radio. Expect `'unavailable'` while Wi-Fi is off (Android) or other features hold it.
+
+#### `getWifiAwareStatus()` / `addWifiAwareAvailabilityListener(callback)`
+
+`WifiAwareStatus`: `supported`, `available`, `pairingSupported`, `cipherSuites`, limits (`maxPublishSessions`, `maxConnections`, `maxServiceInfoLength`, …), what is still free on Android 12+ (`availableConnections`, …), and on iOS the services found in Info.plist (`declaredPublishServices`, `declaredSubscribeServices`). The listener is Android-only and returns `null` on iOS.
+
+#### `publishWifiAwareService(options, onEvent)` / `subscribeToWifiAwareService(options, onEvent)`
+
+Resolve with the session ID in `id`. Common options: `serviceName` (use `_name._tcp`), `ttlSeconds`, `performanceMode` (`'bulk' | 'realtime'`, the same on both devices), `pairedDeviceIds` (iOS), and on Android `serviceInfo`, `matchFilter`, `instantCommunicationBandGhz` (13+), `pairing` (14+).
+
+- Publish: `acceptConnections`, `passphrase`, `port`, `solicitedOnly`, `rangingEnabled`.
+- Subscribe: `active`, `minDistanceMeters`, `maxDistanceMeters`.
+
+`updateWifiAwarePublish()` and `updateWifiAwareSubscribe()` change a running Android session. `stopWifiAwareSession(id)` ends a session and its connections.
+
+| `event.type` | Fields | Platform |
+| --- | --- | --- |
+| `peerFound`, `peerLost` | `peerId`, `data` (service info), `matchFilter`, `distanceMeters`, `pairable`, `alias` | both |
+| `message` | `peerId`, `data` | Android |
+| `connectionOpened` | `connectionId`, `peerId` when known | both |
+| `connectionData` | `connectionId`, `data` | both |
+| `connectionClosed` | `connectionId`, `clean`, `message` | both |
+| `bootstrappingSucceeded`, `bootstrappingFailed` | `peerId`, `bootstrappingMethod` | Android 14+ |
+| `pairingRequested` | `peerId`, `requestId` | Android 14+ |
+| `pairingSucceeded`, `pairingFailed`, `pairingVerified`, `pairingVerificationFailed` | `peerId`, `alias` | Android 14+ |
+| `warning` | `message`; the session goes on | Android |
+| `sessionEnded` | `message` when the system ended it | both |
+
+#### `sendWifiAwareMessage(sessionId, peerId, data)`
+
+Android: a short message (usually up to 255 bytes) without a connection. Resolves once the peer acknowledged it.
+
+#### `connectWifiAwarePeer(sessionId, peerId, options?)`
+
+Opens a connection to a peer a subscriber found; `options`: `passphrase`, `port`, `timeout` (5,000–120,000 ms, default 30,000), `performanceMode`. `sendWifiAwareData(connectionId, data)` writes to it and `closeWifiAwareConnection(connectionId)` ends it. A connection is a byte stream: add your own framing if message boundaries matter. `getWifiAwareConnectionInfo(connectionId)` returns the peer address, on Android 13+ the channel, and on iOS signal strength, throughput and latency.
+
+#### `rangeToWifiAwarePeers(sessionId, peerIds, options?)`
+
+Android 9+ with RTT: distances like `rangeToAccessPoints()`, with `peerId` in each result. The peers publish with `rangingEnabled: true`.
+
+#### Pairing
+
+- iOS: `presentWifiAwarePairing(serviceName, role)` shows the system screen and resolves with the new device's ID, or `'cancelled'`.
+- Android 14+ on capable devices: publish and subscribe with `pairing: { bootstrappingMethods: ['pinDisplay'] }`, call `bootstrapWifiAwarePairing(sessionId, peerId, 'pinKeypad')`, then `requestWifiAwarePairing(sessionId, peerId, { alias, password })`. The other device answers `pairingRequested` with `respondToWifiAwarePairing(event, { alias, password })`, or without options to refuse.
+- Android 17 QPR2 (API 37.2)+: `pairing: { frameworkOffloaded: true }` lets the system pair by itself, with its own PIN screen, before a connection starts. Give `connectWifiAwarePeer()` a longer `timeout`. `getWifiAwareStatus().offloadedBootstrappingMethods` lists what it can do.
+- `getWifiAwarePairedDevices()` lists paired devices; `removeWifiAwarePairedDevice(id)` forgets one on Android. On iOS the user does that in Settings.
+
+### Wi-Fi Direct
+
+Android connects two devices, or a small group, with one of them acting as access point. Every call resolves `{ status, id?, message? }`; on iOS, and on Android devices without it, `'unsupported'`.
+
+```typescript
+const unsubscribe = addWifiDirectListener((event) => {
+  if (event.type === 'peersChanged') console.log(event.peers)
+  if (event.type === 'connectionChanged' && event.connection?.groupFormed) {
+    // Clients open their sockets to the owner, with any TCP or HTTP library.
+    console.log('owner at', event.connection.groupOwnerAddress)
+  }
+})
+await discoverWifiDirectPeers()
+await connectWifiDirect({ deviceAddress: peer.address })
+```
+
+- `addWifiDirectListener(callback)`: `stateChanged`, `peersChanged`, `discoveryChanged`, `connectionChanged` (with `connection` and `group`), `thisDeviceChanged`, `serviceFound` and `channelDisconnected`. Returns an unsubscribe function, or `null` without Wi-Fi Direct.
+- `discoverWifiDirectPeers({ socialChannelsOnly?, frequencyMhz? })` (the options need Android 13+), `stopWifiDirectPeerDiscovery()`, `getWifiDirectPeers()`.
+- `connectWifiDirect({ deviceAddress, setupMethod?, pin?, groupOwnerIntent? })` invites a device, and its user confirms. `success` means the invitation went out; wait for `connectionChanged`. `cancelWifiDirectConnect()` withdraws it.
+- `createWifiDirectGroup({ networkName?, passphrase?, bandGhz?, frequencyMhz?, persistent? })` and `joinWifiDirectGroup(...)`: with a `DIRECT-xy…` name and passphrase (Android 10+), devices join without a dialog. Phones without Wi-Fi Direct can join the group like any Wi-Fi network, for example with `requestLocalNetwork()`.
+- `removeWifiDirectGroup()`, `removeWifiDirectClient(address)` (Android 13+), `getWifiDirectGroup()`, `getWifiDirectConnection()`, `getWifiDirectDevice()` (Android 10+).
+- Services before connecting: `advertiseWifiDirectService(name, type, txt?)`, `clearWifiDirectServices()`, `discoverWifiDirectServices(type?)`, `stopWifiDirectServiceDiscovery()`.
+
+### Wi-Fi accessories (AccessorySetupKit)
+
+iOS 18+: for gadgets that open their own Wi-Fi network, such as cameras. The system picker finds them by SSID, and the app joins without location access and without the "wants to join" alert. Android resolves `'unsupported'`; use `requestLocalNetwork()` there. Set `ios.accessorySetup` in the config plugin.
+
+```typescript
+const picked = await showWifiAccessoryPicker([
+  { name: 'Example Cam', ssidPrefix: 'EXAMPLE-CAM-', image: base64Png },
+])
+if (picked.status === 'success') await joinWifiAccessory(picked.id!, 'passphrase')
+```
+
+- `showWifiAccessoryPicker(items)`: each item has a `name`, either `ssid` or `ssidPrefix`, an optional `image` (base64 or `file://`) and `allowRename`. Resolves with the accessory ID, or `'cancelled'`.
+- `getWifiAccessories()`, `joinWifiAccessory(id, passphrase?)`, `renameWifiAccessory(id)`, `removeWifiAccessory(id)`, `addWifiAccessoryListener(callback)`, `isWifiAccessorySetupSupported()`.
+
+> **Not included:** Apple's hotspot evaluation and authentication providers (`NEHotspotManager`, iOS 26+) run in app extensions and need an entitlement Apple grants on request, so they cannot be offered as calls from JavaScript.
 
 ### Events
 
@@ -961,6 +1164,9 @@ export function NetworkScanner() {
 - **iOS returns `null` for the current network:** Verify the Access Wi-Fi Information entitlement, precise-location authorization, and Apple's `fetchCurrent()` eligibility conditions.
 - **iOS returns no RSSI/channel/frequency:** Those values are not exposed to ordinary iOS apps. This is expected.
 - **The Android connection cannot reach a local device:** Keep the connection active and do not call `disconnect()` until local traffic is finished; the package binds the app process to the approved network.
+- **iOS Wi-Fi Aware says a service is not declared:** add it to `ios.wifiAware` in the config plugin (or `WiFiAwareServices` in Info.plist) and rebuild.
+- **iOS signing fails after adding `ios.wifiAware`:** enable the Wi-Fi Aware capability for the App ID and refresh the provisioning profile.
+- **iOS Wi-Fi Aware finds nobody:** both devices must have been paired with `presentWifiAwarePairing()` first.
 - **WEP fails on modern Android:** `WifiNetworkSpecifier` does not support WEP. Use WPA2/WPA3 or an open network.
 
 ### Expo-Specific Issues

@@ -26,7 +26,11 @@
             "_googlecast._tcp",
             "_raop._tcp",
             "_companion-link._tcp"
-          ]
+          ],
+          "ios": {
+            "wifiAware": ["_munimdemo._tcp"],
+            "accessorySetup": true
+          }
         }
       ],
       [

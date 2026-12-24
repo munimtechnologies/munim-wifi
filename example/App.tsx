@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect, useRef, useState } from 'react'
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -13,6 +14,17 @@ import { runSelfTest, type SelfTestReport } from './selftest'
 import { runBenchmark } from './benchmark'
 import {
   addNetworkObserverListener,
+  addWifiDirectListener,
+  connectWifiAwarePeer,
+  discoverWifiDirectPeers,
+  presentWifiAwarePairing,
+  publishWifiAwareService,
+  sendWifiAwareData,
+  showWifiAccessoryPicker,
+  stopWifiAwareSession,
+  subscribeToWifiAwareService,
+  wifiBytesToString,
+  type WifiAwareEvent,
   addWifiStateListener,
   isLocalNetworkPermissionError,
   addNetworkSuggestion,
@@ -76,6 +88,10 @@ function linkSummary(network: CurrentNetworkInfo): string[] {
   return lines
 }
 
+/** Declared in app.json through the config plugin's `ios.wifiAware`. */
+const DEMO_SERVICE = '_munimdemo._tcp'
+const AWARE_PASSPHRASE = 'munim-wifi demo'
+
 export default function App() {
   const [busy, setBusy] = useState(false)
   const [enabled, setEnabled] = useState<boolean | null>(null)
@@ -97,6 +113,8 @@ export default function App() {
   const [selfTest, setSelfTest] = useState<SelfTestReport | null>(null)
   const [selfTestRunning, setSelfTestRunning] = useState(false)
   const stopWifiState = useRef<(() => void) | null>(null)
+  const stopWifiDirect = useRef<(() => void) | null>(null)
+  const awareSession = useRef<string | null>(null)
   const [watchingWifi, setWatchingWifi] = useState(false)
   const [ranging, setRanging] = useState<RttRangingOutcome | null>(null)
   const [benchmark, setBenchmark] = useState<string[] | null>(null)
@@ -120,6 +138,8 @@ export default function App() {
     startSelfTest()
     return () => {
       stopWifiState.current?.()
+      stopWifiDirect.current?.()
+      if (awareSession.current) void stopWifiAwareSession(awareSession.current)
       stopObserving.current?.()
       stopBrowsing.current?.()
       stopContinuous.current?.()
@@ -301,6 +321,61 @@ export default function App() {
     guard(async () => {
       const ssids = await getConfiguredSSIDs()
       setMessage(`Configured by this app: ${ssids.join(', ') || 'none'}`)
+    })
+
+  const runAware = (role: 'publish' | 'subscribe') =>
+    guard(async () => {
+      const onEvent = (event: WifiAwareEvent) => {
+        const text = event.data ? ` "${wifiBytesToString(event.data)}"` : ''
+        setMessage(`Aware ${event.type} ${event.peerId ?? ''}${text} ${event.message ?? ''}`)
+        if (role === 'subscribe' && event.type === 'peerFound' && event.peerId) {
+          void connectWifiAwarePeer(event.sessionId, event.peerId, { passphrase: AWARE_PASSPHRASE }).then(
+            (connection) => {
+              if (connection.connectionId) {
+                void sendWifiAwareData(connection.connectionId, `hello from ${Platform.OS}`)
+              } else {
+                setMessage(`Aware connect: ${connection.status} ${connection.message ?? ''}`)
+              }
+            }
+          )
+        }
+      }
+      if (awareSession.current) {
+        await stopWifiAwareSession(awareSession.current)
+        awareSession.current = null
+      }
+      const outcome =
+        role === 'publish'
+          ? await publishWifiAwareService(
+              { serviceName: DEMO_SERVICE, acceptConnections: true, passphrase: AWARE_PASSPHRASE },
+              onEvent
+            )
+          : await subscribeToWifiAwareService({ serviceName: DEMO_SERVICE }, onEvent)
+      awareSession.current = outcome.id ?? null
+      setMessage(`Aware ${role}: ${outcome.status} ${outcome.message ?? ''}`)
+    })
+
+  const runAwarePairing = (role: 'publish' | 'subscribe') =>
+    guard(async () => {
+      const outcome = await presentWifiAwarePairing(DEMO_SERVICE, role)
+      setMessage(`Pairing: ${outcome.status} ${outcome.id ?? ''} ${outcome.message ?? ''}`)
+    })
+
+  const runWifiDirect = () =>
+    guard(async () => {
+      stopWifiDirect.current ??= addWifiDirectListener((event) => {
+        if (event.type === 'peersChanged') {
+          setMessage(`Wi-Fi Direct: ${event.peers?.map((peer) => peer.name).join(', ') || 'no peers yet'}`)
+        }
+      })
+      const outcome = await discoverWifiDirectPeers()
+      setMessage(`Wi-Fi Direct discovery: ${outcome.status} ${outcome.message ?? ''}`)
+    })
+
+  const runAccessoryPicker = () =>
+    guard(async () => {
+      const outcome = await showWifiAccessoryPicker([{ name: 'Demo accessory', ssidPrefix: 'DEMO-' }])
+      setMessage(`Accessory: ${outcome.status} ${outcome.id ?? ''} ${outcome.message ?? ''}`)
     })
 
   const runDisconnect = () =>
@@ -526,6 +601,24 @@ export default function App() {
           </Pressable>
           <Pressable disabled={busy} onPress={runRanging} style={({ pressed }) => [styles.smallButton, pressed && styles.buttonPressed]}>
             <Text style={styles.smallButtonText}>RTT range</Text>
+          </Pressable>
+          <Pressable disabled={busy} onPress={() => runAware('publish')} style={({ pressed }) => [styles.smallButton, pressed && styles.buttonPressed]}>
+            <Text style={styles.smallButtonText}>Aware publish</Text>
+          </Pressable>
+          <Pressable disabled={busy} onPress={() => runAware('subscribe')} style={({ pressed }) => [styles.smallButton, pressed && styles.buttonPressed]}>
+            <Text style={styles.smallButtonText}>Aware find</Text>
+          </Pressable>
+          <Pressable disabled={busy} onPress={() => runAwarePairing('publish')} style={({ pressed }) => [styles.smallButton, pressed && styles.buttonPressed]}>
+            <Text style={styles.smallButtonText}>Pair (host)</Text>
+          </Pressable>
+          <Pressable disabled={busy} onPress={() => runAwarePairing('subscribe')} style={({ pressed }) => [styles.smallButton, pressed && styles.buttonPressed]}>
+            <Text style={styles.smallButtonText}>Pair (join)</Text>
+          </Pressable>
+          <Pressable disabled={busy} onPress={runWifiDirect} style={({ pressed }) => [styles.smallButton, pressed && styles.buttonPressed]}>
+            <Text style={styles.smallButtonText}>Wi-Fi Direct</Text>
+          </Pressable>
+          <Pressable disabled={busy} onPress={runAccessoryPicker} style={({ pressed }) => [styles.smallButton, pressed && styles.buttonPressed]}>
+            <Text style={styles.smallButtonText}>Accessory</Text>
           </Pressable>
           <Pressable disabled={busy} onPress={runBench} style={({ pressed }) => [styles.smallButton, pressed && styles.buttonPressed]}>
             <Text style={styles.smallButtonText}>Benchmark</Text>
