@@ -2,6 +2,7 @@ import { NitroModules } from 'react-native-nitro-modules'
 import type {
   CapabilityAvailability,
   ChannelInfo,
+  ConnectionFailureReason,
   ConnectionMode,
   ConnectionOutcome,
   ConnectionOptions,
@@ -10,19 +11,24 @@ import type {
   DiscoveredService,
   EapMethod,
   EapPhase2Method,
+  EapTlsVersion,
   EnterpriseCredentials,
+  HotspotOptions,
   HotspotOutcome,
   HotspotStatus,
   IPAddressInfo,
   Location,
   MloLink,
   MloLinkState,
+  MultiInternetMode,
+  MultiInternetOptions,
   MunimWifi as MunimWifiSpec,
   NativeConnectionOptions,
   NativeNetworkSuggestionOptions,
   NetworkDiagnostics,
   NetworkLinkProperties,
   NetworkState,
+  NetworkTransport,
   PasspointConfig,
   PermissionState,
   ReachabilityOptions,
@@ -36,12 +42,14 @@ import type {
   ScanThrottleStatus,
   ServiceDiscoveryOptions,
   ServiceTxtEntry,
+  SuggestionApprovalStatus,
   SuggestionConnectionEvent,
   SuggestionConnectionEventType,
   SuggestionFailureReason,
   SuggestionOutcome,
   SuggestionStatus,
   WifiCapabilityStatus,
+  WifiFeatures,
   WifiFingerprint,
   WifiNetwork,
   WifiPlatform,
@@ -51,7 +59,10 @@ import type {
   WifiStateEvent,
 } from './specs/munim-wifi.nitro'
 import {
+  validateBandGhz,
   validateBSSID,
+  validateEasyConnectUri,
+  validateHotspotOptions,
   validateNativeConnectionOptions,
   validateReachabilityOptions,
   validateResolveTimeout,
@@ -68,7 +79,147 @@ import {
   LOCAL_NETWORK_PERMISSION_DENIED,
 } from './errors'
 
+import {
+  addWifiAwareAvailabilityListener,
+  bootstrapWifiAwarePairing,
+  closeWifiAwareConnection,
+  connectWifiAwarePeer,
+  getWifiAwareConnectionInfo,
+  getWifiAwarePairedDevices,
+  getWifiAwareStatus,
+  presentWifiAwarePairing,
+  publishWifiAwareService,
+  rangeToWifiAwarePeers,
+  removeWifiAwarePairedDevice,
+  requestWifiAwarePairing,
+  respondToWifiAwarePairing,
+  sendWifiAwareData,
+  sendWifiAwareMessage,
+  stopWifiAwareSession,
+  subscribeToWifiAwareService,
+  updateWifiAwarePublish,
+  updateWifiAwareSubscribe,
+} from './aware'
+import {
+  addWifiDirectListener,
+  advertiseWifiDirectService,
+  cancelWifiDirectConnect,
+  clearWifiDirectServices,
+  connectWifiDirect,
+  createWifiDirectGroup,
+  discoverWifiDirectPeers,
+  discoverWifiDirectServices,
+  getWifiDirectConnection,
+  getWifiDirectDevice,
+  getWifiDirectGroup,
+  getWifiDirectPeers,
+  joinWifiDirectGroup,
+  removeWifiDirectClient,
+  removeWifiDirectGroup,
+  stopWifiDirectPeerDiscovery,
+  stopWifiDirectServiceDiscovery,
+} from './direct'
+import {
+  addWifiAccessoryListener,
+  getWifiAccessories,
+  isWifiAccessorySetupSupported,
+  joinWifiAccessory,
+  removeWifiAccessory,
+  renameWifiAccessory,
+  showWifiAccessoryPicker,
+} from './accessory'
+import { wifiBytesToString } from './p2p-validation'
+
 export { isLocalNetworkPermissionError, LOCAL_NETWORK_PERMISSION_DENIED }
+export {
+  getWifiAwareStatus,
+  addWifiAwareAvailabilityListener,
+  publishWifiAwareService,
+  subscribeToWifiAwareService,
+  updateWifiAwarePublish,
+  updateWifiAwareSubscribe,
+  stopWifiAwareSession,
+  sendWifiAwareMessage,
+  connectWifiAwarePeer,
+  sendWifiAwareData,
+  getWifiAwareConnectionInfo,
+  closeWifiAwareConnection,
+  rangeToWifiAwarePeers,
+  presentWifiAwarePairing,
+  bootstrapWifiAwarePairing,
+  requestWifiAwarePairing,
+  respondToWifiAwarePairing,
+  getWifiAwarePairedDevices,
+  removeWifiAwarePairedDevice,
+  addWifiDirectListener,
+  discoverWifiDirectPeers,
+  stopWifiDirectPeerDiscovery,
+  getWifiDirectPeers,
+  connectWifiDirect,
+  cancelWifiDirectConnect,
+  joinWifiDirectGroup,
+  createWifiDirectGroup,
+  removeWifiDirectGroup,
+  removeWifiDirectClient,
+  getWifiDirectGroup,
+  getWifiDirectConnection,
+  getWifiDirectDevice,
+  advertiseWifiDirectService,
+  clearWifiDirectServices,
+  discoverWifiDirectServices,
+  stopWifiDirectServiceDiscovery,
+  isWifiAccessorySetupSupported,
+  addWifiAccessoryListener,
+  showWifiAccessoryPicker,
+  getWifiAccessories,
+  joinWifiAccessory,
+  renameWifiAccessory,
+  removeWifiAccessory,
+  wifiBytesToString,
+}
+export type { WifiBytes } from './p2p-validation'
+export type {
+  WifiAwarePairOptions,
+  WifiAwarePublishOptions,
+  WifiAwareSubscribeOptions,
+} from './aware'
+export type {
+  WifiAwareBootstrappingMethod,
+  WifiAwareCipherSuite,
+  WifiAwareConnectionInfo,
+  WifiAwareConnectionOutcome,
+  WifiAwareConnectOptions,
+  WifiAwareEvent,
+  WifiAwareEventType,
+  WifiAwarePairedDevice,
+  WifiAwarePairingOptions,
+  WifiAwarePerformanceMode,
+  WifiAwareRole,
+  WifiAwareStatus,
+  WifiOperationOutcome,
+  WifiOperationStatus,
+} from './specs/wifi-aware.nitro'
+export type {
+  WifiDirectConnection,
+  WifiDirectConnectOptions,
+  WifiDirectDevice,
+  WifiDirectDeviceStatus,
+  WifiDirectDiscoveryOptions,
+  WifiDirectEvent,
+  WifiDirectEventType,
+  WifiDirectGroup,
+  WifiDirectGroupOptions,
+  WifiDirectService,
+  WifiDirectServiceTxt,
+  WifiDirectSetupMethod,
+} from './specs/wifi-direct.nitro'
+export type {
+  WifiAccessory,
+  WifiAccessoryEvent,
+  WifiAccessoryEventType,
+  WifiAccessoryPickerItem,
+  WifiAccessoryState,
+} from './specs/wifi-accessory.nitro'
 
 export const MunimWifi =
   NitroModules.createHybridObject<MunimWifiSpec>('MunimWifi')
@@ -138,6 +289,12 @@ export interface LocalNetworkRequestOptions extends BaseNetworkOptions {
    * Defaults to false and has no effect on iOS.
    */
   bindProcess?: boolean
+  /** The network does not broadcast its SSID (iOS 13+, Android 10+). */
+  hidden?: boolean
+  /** Android 12+: only join the network on this band (2.4, 5, 6 or 60). */
+  bandGhz?: number
+  /** Android 14+: frequencies in MHz to scan first, for a faster connection. */
+  preferredFrequenciesMhz?: number[]
 }
 
 export interface NetworkConfigurationOptions extends BaseNetworkOptions {
@@ -145,12 +302,30 @@ export interface NetworkConfigurationOptions extends BaseNetworkOptions {
   timeout?: number
   /** iOS only: configure every network whose SSID starts with `ssid`. */
   ssidPrefix?: boolean
+  /** The network does not broadcast its SSID (iOS 13+, Android 10+). */
+  hidden?: boolean
+  /** iOS: remove the configuration after this many days (1-365). */
+  lifetimeDays?: number
 }
 
 export interface NetworkSuggestionOptions extends BaseNetworkOptions {
   security: WifiSecurityOptions
   hidden?: boolean
   appInteractionRequired?: boolean
+  /** Rank among this app's suggestions; higher wins. */
+  priority?: number
+  /** Android 12+: group of suggestions ranked together; higher groups win. */
+  priorityGroup?: number
+  /** Whether the network counts as metered. Detected by default. */
+  metered?: boolean
+  /** Android 11+: join automatically at first. Defaults to true. */
+  autojoin?: boolean
+  /** Android 11+: let the user see and share the credentials in Settings. */
+  shareCredentialsWithUser?: boolean
+  /** Android 12+: use a new random MAC address for each connection. */
+  nonPersistentMac?: boolean
+  /** Android 15+: allow (default) or forbid Wi-Fi 7 on this network. */
+  wifi7Enabled?: boolean
 }
 
 function toNativeConnectionOptions(
@@ -165,6 +340,13 @@ function toNativeConnectionOptions(
     bindProcess:
       'bindProcess' in options ? options.bindProcess ?? false : false,
     ssidPrefix: options.ssidPrefix,
+    hidden: options.hidden,
+    lifetimeDays: 'lifetimeDays' in options ? options.lifetimeDays : undefined,
+    bandGhz: 'bandGhz' in options ? options.bandGhz : undefined,
+    preferredFrequenciesMhz:
+      'preferredFrequenciesMhz' in options
+        ? options.preferredFrequenciesMhz
+        : undefined,
   }
   validateNativeConnectionOptions(nativeOptions)
   return nativeOptions
@@ -180,6 +362,13 @@ function toNativeSuggestionOptions(
     ...securityFields(options.security),
     hidden: options.hidden,
     appInteractionRequired: options.appInteractionRequired,
+    priority: options.priority,
+    priorityGroup: options.priorityGroup,
+    metered: options.metered,
+    autojoin: options.autojoin,
+    shareCredentialsWithUser: options.shareCredentialsWithUser,
+    nonPersistentMac: options.nonPersistentMac,
+    wifi7Enabled: options.wifi7Enabled,
   }
   validateSuggestionOptions(nativeOptions)
   return nativeOptions
@@ -405,8 +594,67 @@ export function addSuggestionConnectionListener(
   return () => MunimWifi.stopSuggestionConnectionListener()
 }
 
-export function startLocalOnlyHotspot(): Promise<HotspotOutcome> {
-  return MunimWifi.startLocalOnlyHotspot()
+/**
+ * Android 12+: be told whether the user lets this app suggest networks; the
+ * current status comes first. Replaces an earlier listener. Returns an
+ * unsubscribe function, or null where unsupported.
+ */
+export function addSuggestionApprovalListener(
+  callback: (status: SuggestionApprovalStatus) => void
+): (() => void) | null {
+  if (!MunimWifi.startSuggestionApprovalListener(callback)) return null
+  return () => MunimWifi.stopSuggestionApprovalListener()
+}
+
+/**
+ * Android 13+ on capable devices (`getWifiFeatures().multiInternet`): connect
+ * to a second Wi-Fi network that provides internet access, on another band.
+ * Only networks the device already knows (saved or suggested) qualify. End it
+ * with `releaseConnection(leaseId)`.
+ */
+export function requestMultiInternetNetwork(
+  options: MultiInternetOptions
+): Promise<ConnectionOutcome> {
+  try {
+    if (!options || typeof options !== 'object') {
+      throw new TypeError('Multi-internet options must be an object')
+    }
+    validateBandGhz(options.bandGhz, [2.4, 5, 6])
+    validateTimeout(options.timeout)
+    return MunimWifi.requestMultiInternetNetwork(options)
+  } catch (error) {
+    return Promise.reject(error)
+  }
+}
+
+/**
+ * Android 10+ with Easy Connect (DPP): open the system screen that sends one of
+ * the device's saved networks to the gadget whose `DPP:` QR code was scanned.
+ */
+export function provisionWithEasyConnect(uri: string): Promise<ConnectionOutcome> {
+  try {
+    validateEasyConnectUri(uri)
+    return MunimWifi.provisionWithEasyConnect(uri)
+  } catch (error) {
+    return Promise.reject(error)
+  }
+}
+
+/**
+ * Android 8+: start a hotspot without internet access. Android 16+ accepts
+ * `options` to choose the band and channel, and API 36.1+ the name and
+ * passphrase; older versions resolve `unsupported` when options are given.
+ */
+export function startLocalOnlyHotspot(
+  options?: HotspotOptions
+): Promise<HotspotOutcome> {
+  if (options === undefined) return MunimWifi.startLocalOnlyHotspot()
+  try {
+    validateHotspotOptions(options)
+    return MunimWifi.startConfiguredHotspot(options)
+  } catch (error) {
+    return Promise.reject(error)
+  }
 }
 
 export function stopLocalOnlyHotspot(
@@ -437,6 +685,14 @@ export function getIPAddresses(): Promise<IPAddressInfo | null> {
 
 export function getWifiCapabilityStatus(): Promise<WifiCapabilityStatus> {
   return MunimWifi.getWifiCapabilityStatus()
+}
+
+/**
+ * Android: standards, bands, security modes and concurrency the device
+ * supports. iOS cannot tell and resolves `available: false`.
+ */
+export function getWifiFeatures(): Promise<WifiFeatures> {
+  return MunimWifi.getWifiFeatures()
 }
 
 /**
@@ -690,6 +946,7 @@ export function removeListeners(count: number): void {
 export type {
   CapabilityAvailability,
   ChannelInfo,
+  ConnectionFailureReason,
   ConnectionMode,
   ConnectionOutcome,
   ConnectionOptions,
@@ -698,19 +955,24 @@ export type {
   DiscoveredService,
   EapMethod,
   EapPhase2Method,
+  EapTlsVersion,
   EnterpriseCredentials,
+  HotspotOptions,
   HotspotOutcome,
   HotspotStatus,
   IPAddressInfo,
   Location,
   MloLink,
   MloLinkState,
+  MultiInternetMode,
+  MultiInternetOptions,
   MunimWifiSpec,
   NativeConnectionOptions,
   NativeNetworkSuggestionOptions,
   NetworkDiagnostics,
   NetworkLinkProperties,
   NetworkState,
+  NetworkTransport,
   PasspointConfig,
   PermissionState,
   ReachabilityOptions,
@@ -724,12 +986,14 @@ export type {
   ScanThrottleStatus,
   ServiceDiscoveryOptions,
   ServiceTxtEntry,
+  SuggestionApprovalStatus,
   SuggestionConnectionEvent,
   SuggestionConnectionEventType,
   SuggestionFailureReason,
   SuggestionOutcome,
   SuggestionStatus,
   WifiCapabilityStatus,
+  WifiFeatures,
   WifiFingerprint,
   WifiNetwork,
   WifiPlatform,
@@ -762,12 +1026,16 @@ export default {
   removeNetworkSuggestion,
   getNetworkSuggestionStatus,
   addSuggestionConnectionListener,
+  addSuggestionApprovalListener,
+  requestMultiInternetNetwork,
+  provisionWithEasyConnect,
   startLocalOnlyHotspot,
   stopLocalOnlyHotspot,
   disconnect,
   getIPAddress,
   getIPAddresses,
   getWifiCapabilityStatus,
+  getWifiFeatures,
   getScanThrottleStatus,
   rangeToAccessPoints,
   getNetworkDiagnostics,
@@ -788,6 +1056,50 @@ export default {
   txtRecordToObject,
   requestLocalNetworkPermission,
   isLocalNetworkPermissionError,
+  getWifiAwareStatus,
+  addWifiAwareAvailabilityListener,
+  publishWifiAwareService,
+  subscribeToWifiAwareService,
+  updateWifiAwarePublish,
+  updateWifiAwareSubscribe,
+  stopWifiAwareSession,
+  sendWifiAwareMessage,
+  connectWifiAwarePeer,
+  sendWifiAwareData,
+  getWifiAwareConnectionInfo,
+  closeWifiAwareConnection,
+  rangeToWifiAwarePeers,
+  presentWifiAwarePairing,
+  bootstrapWifiAwarePairing,
+  requestWifiAwarePairing,
+  respondToWifiAwarePairing,
+  getWifiAwarePairedDevices,
+  removeWifiAwarePairedDevice,
+  addWifiDirectListener,
+  discoverWifiDirectPeers,
+  stopWifiDirectPeerDiscovery,
+  getWifiDirectPeers,
+  connectWifiDirect,
+  cancelWifiDirectConnect,
+  joinWifiDirectGroup,
+  createWifiDirectGroup,
+  removeWifiDirectGroup,
+  removeWifiDirectClient,
+  getWifiDirectGroup,
+  getWifiDirectConnection,
+  getWifiDirectDevice,
+  advertiseWifiDirectService,
+  clearWifiDirectServices,
+  discoverWifiDirectServices,
+  stopWifiDirectServiceDiscovery,
+  isWifiAccessorySetupSupported,
+  addWifiAccessoryListener,
+  showWifiAccessoryPicker,
+  getWifiAccessories,
+  joinWifiAccessory,
+  renameWifiAccessory,
+  removeWifiAccessory,
+  wifiBytesToString,
   addListener,
   removeListeners,
 }

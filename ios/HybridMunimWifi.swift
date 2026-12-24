@@ -431,6 +431,7 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
         return promise
       }
       configuration = made
+      if let hidden = options.hidden { configuration.hidden = hidden }
     } catch {
       promise.resolve(withResult: outcome(.failed, .localnetwork, options: options, message: error.localizedDescription))
       return promise
@@ -450,7 +451,8 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
           leaseId: identifier,
           configurationId: nil,
           boundProcess: false,
-          message: nil
+          message: nil,
+          failureReason: nil
         ))
       },
       onFailure: { error in
@@ -458,7 +460,8 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
           .failed,
           .localnetwork,
           options: options,
-          message: error.localizedDescription
+          message: error.localizedDescription,
+          failureReason: Self.failureReason(of: error)
         ))
       }
     ).start(timeout: try normalizedConnectionTimeout(options.timeout))
@@ -480,6 +483,8 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
         return promise
       }
       configuration = made
+      if let hidden = options.hidden { configuration.hidden = hidden }
+      if let days = options.lifetimeDays { configuration.lifeTimeInDays = NSNumber(value: Int(days)) }
     } catch {
       promise.resolve(withResult: outcome(.failed, .managedconfiguration, options: options, message: error.localizedDescription))
       return promise
@@ -497,7 +502,8 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
           leaseId: nil,
           configurationId: nil,
           boundProcess: false,
-          message: error.localizedDescription
+          message: error.localizedDescription,
+          failureReason: Self.failureReason(of: error)
         ))
         return
       }
@@ -509,7 +515,8 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
         leaseId: nil,
         configurationId: identifier,
         boundProcess: false,
-        message: nil
+        message: nil,
+        failureReason: nil
       ))
     }
     return promise
@@ -527,7 +534,8 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
       leaseId: nil,
       configurationId: nil,
       boundProcess: false,
-      message: "munim-wifi: iOS does not expose a user-facing Wi-Fi picker to apps"
+      message: "munim-wifi: iOS does not expose a user-facing Wi-Fi picker to apps",
+      failureReason: nil
     ))
   }
 
@@ -543,7 +551,8 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
       leaseId: nil,
       configurationId: leaseOrConfigurationId,
       boundProcess: false,
-      message: nil
+      message: nil,
+      failureReason: nil
     ))
   }
 
@@ -576,7 +585,40 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
 
   func stopSuggestionConnectionListener() throws {}
 
+  func startSuggestionApprovalListener(
+    onStatus: @escaping (_ status: SuggestionApprovalStatus) -> Void
+  ) throws -> Bool {
+    false
+  }
+
+  func stopSuggestionApprovalListener() throws {}
+
+  private func unsupportedConnection(_ mode: ConnectionMode, _ message: String) -> Promise<ConnectionOutcome> {
+    Promise.resolved(withResult: ConnectionOutcome(
+      status: .unsupported,
+      mode: mode,
+      ssid: nil,
+      leaseId: nil,
+      configurationId: nil,
+      boundProcess: false,
+      message: "munim-wifi: \(message)",
+      failureReason: nil
+    ))
+  }
+
+  func requestMultiInternetNetwork(options: MultiInternetOptions) throws -> Promise<ConnectionOutcome> {
+    unsupportedConnection(.multiinternet, "iOS joins one Wi-Fi network at a time")
+  }
+
+  func provisionWithEasyConnect(uri: String) throws -> Promise<ConnectionOutcome> {
+    unsupportedConnection(.easyconnect, "iOS has no Wi-Fi Easy Connect screen for apps")
+  }
+
   func startLocalOnlyHotspot() throws -> Promise<HotspotOutcome> {
+    Promise.resolved(withResult: unsupportedHotspotOutcome(reservationId: nil))
+  }
+
+  func startConfiguredHotspot(options: HotspotOptions) throws -> Promise<HotspotOutcome> {
     Promise.resolved(withResult: unsupportedHotspotOutcome(reservationId: nil))
   }
 
@@ -597,7 +639,7 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
         userSavedNetworkIntent: .unsupported,
         localOnlyHotspot: .unsupported,
         wifiDirect: .unsupported,
-        wifiAware: .unsupported,
+        wifiAware: Self.wifiAwareAvailability,
         wifiRtt: .unsupported,
         locationPermission: locationPermission,
         nearbyWifiPermission: .unavailable,
@@ -606,6 +648,40 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
       ))
     }
     return promise
+  }
+
+  private static var wifiAwareAvailability: CapabilityAvailability {
+    isWifiAwareSupported() ? .supported : .unsupported
+  }
+
+  /// iOS answers no Wi-Fi feature questions; only the availability of the query is known.
+  func getWifiFeatures() throws -> Promise<WifiFeatures> {
+    Promise.resolved(withResult: WifiFeatures(
+      available: false,
+      supportedStandards: [],
+      supportedBandsGhz: [],
+      wpa3Personal: nil,
+      wpa3PersonalH2e: nil,
+      wpa3Enterprise192Bit: nil,
+      enhancedOpen: nil,
+      wep: nil,
+      wpaPersonal: nil,
+      passpoint: nil,
+      easyConnect: nil,
+      trustOnFirstUse: nil,
+      tls13: nil,
+      stationAndHotspot: nil,
+      localOnlyConcurrency: nil,
+      multiInternet: nil,
+      makeBeforeBreak: nil,
+      dualBandSimultaneous: nil,
+      tidToLinkMapping: nil,
+      deviceToDeviceWhenWifiOff: nil,
+      rttOneSided: nil,
+      rttNtb: nil,
+      maxNetworkSuggestions: nil,
+      maxFrequenciesPerRequest: nil
+    ))
   }
 
   /// iOS offers apps no Wi-Fi scan, so there is no scan budget to report.
@@ -648,7 +724,12 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
             metered: nil,
             constrained: nil,
             currentNetwork: network.map { self.toCurrentNetworkInfo($0) },
-            linkProperties: nil
+            linkProperties: nil,
+            transports: nil,
+            signalStrength: nil,
+            downstreamBandwidthKbps: nil,
+            upstreamBandwidthKbps: nil,
+            bandwidthConstrained: nil
           ))
         }
       }
@@ -918,11 +999,29 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
     )
   }
 
+  /// NEHotspotConfigurationError codes in the package's vocabulary.
+  private static func failureReason(of error: Error) -> ConnectionFailureReason? {
+    let error = error as NSError
+    guard error.domain == NEHotspotConfigurationErrorDomain,
+          let code = NEHotspotConfigurationError(rawValue: error.code)
+    else { return nil }
+    switch code {
+    case .userDenied, .userUnauthorized:
+      return .userrejected
+    case .invalid, .invalidSSID, .invalidSSIDPrefix, .invalidWPAPassphrase, .invalidWEPPassphrase,
+         .invalidEAPSettings, .invalidHS20Settings, .invalidHS20DomainName, .joinOnceNotSupported:
+      return .invalidconfiguration
+    default:
+      return .unknown
+    }
+  }
+
   private func outcome(
     _ status: ConnectionStatus,
     _ mode: ConnectionMode,
     options: NativeConnectionOptions,
-    message: String?
+    message: String?,
+    failureReason: ConnectionFailureReason? = nil
   ) -> ConnectionOutcome {
     ConnectionOutcome(
       status: status,
@@ -931,7 +1030,8 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
       leaseId: nil,
       configurationId: nil,
       boundProcess: false,
-      message: message
+      message: message,
+      failureReason: failureReason
     )
   }
 
@@ -1004,8 +1104,28 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
       metered: path.isExpensive,
       constrained: path.isConstrained,
       currentNetwork: network.map { toCurrentNetworkInfo($0, snapshot: snapshot) },
-      linkProperties: linkProperties
+      linkProperties: linkProperties,
+      transports: transports(of: path),
+      signalStrength: nil,
+      downstreamBandwidthKbps: nil,
+      upstreamBandwidthKbps: nil,
+      bandwidthConstrained: isBandwidthConstrained(path)
     )
+  }
+
+  private func transports(of path: Network.NWPath) -> [NetworkTransport] {
+    let known: [(NWInterface.InterfaceType, NetworkTransport)] = [
+      (.wifi, .wifi), (.cellular, .cellular), (.wiredEthernet, .ethernet), (.loopback, .loopback), (.other, .other),
+    ]
+    return known.filter { path.usesInterfaceType($0.0) }.map(\.1)
+  }
+
+  /// iOS 26 marks very limited links, such as satellite, as ultra constrained.
+  private func isBandwidthConstrained(_ path: Network.NWPath) -> Bool? {
+    #if compiler(>=6.2)
+    if #available(iOS 26.0, visionOS 26.0, *) { return path.isUltraConstrained }
+    #endif
+    return nil
   }
 
   private func fetchCurrentNetwork(_ completion: @escaping (NEHotspotNetwork?) -> Void) {
@@ -1065,7 +1185,10 @@ final class HybridMunimWifi: HybridMunimWifiSpec {
       wifiStandard: nil,
       hiddenSsid: nil,
       apMldMacAddress: nil,
-      mloLinks: nil
+      mloLinks: nil,
+      apMloLinkId: nil,
+      passpointFqdn: nil,
+      passpointProviderName: nil
     )
   }
 

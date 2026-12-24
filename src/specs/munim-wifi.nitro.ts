@@ -58,6 +58,12 @@ export interface CurrentNetworkInfo {
   apMldMacAddress?: string
   /** Android 13+, Wi-Fi 7: links of this multi-link association. */
   mloLinks?: MloLink[]
+  /** Android 13+, Wi-Fi 7: ID of the link the reported BSSID belongs to. */
+  apMloLinkId?: number
+  /** Android 10+, Passpoint networks: FQDN of the home provider. */
+  passpointFqdn?: string
+  /** Android 10+, Passpoint networks: display name of the provider. */
+  passpointProviderName?: string
 }
 
 /**
@@ -229,7 +235,15 @@ export interface EnterpriseCredentials {
   clientCertificatePassword?: string
   /** Android: configure WPA3-Enterprise instead of WPA2-Enterprise. */
   wpa3?: boolean
+  /**
+   * TLS version for EAP-TLS/TTLS/PEAP. Android 14+: the minimum version
+   * accepted (setMinimumTlsVersion). iOS: the preferred version, up to 1.2.
+   */
+  tlsVersion?: EapTlsVersion
 }
+
+/** TLS version of the EAP tunnel. 'tls13' is Android 14+ only. */
+export type EapTlsVersion = 'tls10' | 'tls11' | 'tls12' | 'tls13'
 
 /** Hotspot 2.0 (Passpoint) provider settings. */
 export interface PasspointConfig {
@@ -253,6 +267,19 @@ export type ConnectionMode =
   | 'localNetwork'
   | 'managedConfiguration'
   | 'userSavedNetwork'
+  | 'multiInternet'
+  | 'easyConnect'
+
+/** Why a connection attempt failed, where the OS says so. */
+export type ConnectionFailureReason =
+  | 'association'
+  | 'authentication'
+  | 'ipProvisioning'
+  | 'notFound'
+  | 'noResponse'
+  | 'userRejected'
+  | 'invalidConfiguration'
+  | 'unknown'
 
 export type ConnectionStatus =
   | 'connected'
@@ -280,6 +307,27 @@ export interface NativeConnectionOptions {
   enterprise?: EnterpriseCredentials
   /** Required when securityType is 'passpoint'. */
   passpoint?: PasspointConfig
+  /** The network does not broadcast its SSID. iOS 13+, Android 10+. */
+  hidden?: boolean
+  /** iOS, configureNetwork only: days until the configuration expires (1-365). */
+  lifetimeDays?: number
+  /** Android 12+, requestLocalNetwork only: restrict the request to one band (2.4, 5, 6 or 60). */
+  bandGhz?: number
+  /**
+   * Android 14+, requestLocalNetwork only: channel frequencies in MHz to scan
+   * first, which shortens the time to connect.
+   */
+  preferredFrequenciesMhz?: number[]
+}
+
+/** Options for a second Wi-Fi network that carries internet traffic. */
+export interface MultiInternetOptions {
+  /** Band of the second network in GHz (2.4, 5 or 6). */
+  bandGhz: number
+  /** Route all process traffic through it while it is up. Defaults to false. */
+  bindProcess?: boolean
+  /** Request timeout in ms (5000-120000, default 30000). */
+  timeout?: number
 }
 
 export interface ConnectionOutcome {
@@ -290,6 +338,8 @@ export interface ConnectionOutcome {
   configurationId?: string
   boundProcess: boolean
   message?: string
+  /** Set on failures the OS explains (Android 14+ requests, iOS configurations). */
+  failureReason?: ConnectionFailureReason
 }
 
 export type SuggestionStatus =
@@ -312,7 +362,33 @@ export interface NativeNetworkSuggestionOptions {
   appInteractionRequired?: boolean
   enterprise?: EnterpriseCredentials
   passpoint?: PasspointConfig
+  /** Rank among this app's suggestions; higher wins (0 or more). */
+  priority?: number
+  /** Android 12+: group of suggestions ranked together; higher groups win. */
+  priorityGroup?: number
+  /** Treat the network as metered (true) or unmetered (false). */
+  metered?: boolean
+  /** Android 11+: whether the device joins it automatically at first. Defaults to true. */
+  autojoin?: boolean
+  /** Android 11+: let the user see and share the credentials in Settings. */
+  shareCredentialsWithUser?: boolean
+  /** Android 12+: use a new random MAC address for each connection. */
+  nonPersistentMac?: boolean
+  /** Android 15+: whether Wi-Fi 7 may be used for this network. */
+  wifi7Enabled?: boolean
 }
+
+/** Whether the user lets this app suggest networks (Android 12+). */
+export type SuggestionApprovalStatus =
+  | 'unknown'
+  | 'pending'
+  | 'approvedByUser'
+  | 'rejectedByUser'
+  | 'approvedByCarrierPrivilege'
+
+export type SuggestionApprovalCallback = (
+  status: SuggestionApprovalStatus
+) => void
 
 export interface SuggestionOutcome {
   status: SuggestionStatus
@@ -363,6 +439,62 @@ export interface HotspotOutcome {
   passphrase?: string
   securityType: WifiSecurityType
   message?: string
+}
+
+/** Custom configuration of a local-only hotspot (Android 16+). */
+export interface HotspotOptions {
+  /** Android 16 QPR2 (API 36.1)+. */
+  ssid?: string
+  /** Android 16 QPR2 (API 36.1)+; required for 'wpa2' and 'wpa3'. */
+  passphrase?: string
+  /** 'open', 'wpa2' or 'wpa3'. Defaults to 'wpa2' when a passphrase is set. */
+  security?: WifiSecurityType
+  /** Android 16+: band in GHz (2.4, 5, 6 or 60). */
+  bandGhz?: number
+  /** Android 16+: channel number in `bandGhz`; omitted or 0 lets the device choose. */
+  channel?: number
+}
+
+/** How many access points can carry internet traffic at once. */
+export type MultiInternetMode = 'unsupported' | 'dualBandSameAp' | 'multipleAp'
+
+/**
+ * What the device's Wi-Fi hardware and OS support. Fields are absent where the
+ * OS version cannot tell; iOS reports `available: false` and nothing else.
+ */
+export interface WifiFeatures {
+  /** False on iOS, which has no Wi-Fi feature query. */
+  available: boolean
+  supportedStandards: WifiStandard[]
+  /** Bands the device can use, in GHz. */
+  supportedBandsGhz: number[]
+  wpa3Personal?: boolean
+  wpa3PersonalH2e?: boolean
+  wpa3Enterprise192Bit?: boolean
+  enhancedOpen?: boolean
+  wep?: boolean
+  wpaPersonal?: boolean
+  passpoint?: boolean
+  easyConnect?: boolean
+  trustOnFirstUse?: boolean
+  tls13?: boolean
+  /** Station and hotspot at the same time. */
+  stationAndHotspot?: boolean
+  /** requestLocalNetwork() without dropping the internet Wi-Fi network. */
+  localOnlyConcurrency?: boolean
+  multiInternet?: MultiInternetMode
+  makeBeforeBreak?: boolean
+  dualBandSimultaneous?: boolean
+  /** Wi-Fi 7 traffic-to-link mapping. */
+  tidToLinkMapping?: boolean
+  /** Wi-Fi Direct/Aware while the Wi-Fi switch is off. */
+  deviceToDeviceWhenWifiOff?: boolean
+  /** 802.11mc one-sided RTT. */
+  rttOneSided?: boolean
+  /** 802.11az non-trigger-based ranging as initiator. */
+  rttNtb?: boolean
+  maxNetworkSuggestions?: number
+  maxFrequenciesPerRequest?: number
 }
 
 export type CapabilityAvailability =
@@ -429,7 +561,33 @@ export interface NetworkDiagnostics {
   constrained?: boolean
   currentNetwork?: CurrentNetworkInfo
   linkProperties?: NetworkLinkProperties
+  /** Transports of the default network (a VPN also lists what it runs over). */
+  transports?: NetworkTransport[]
+  /** Android 10+: signal strength in bearer-specific units (dBm for Wi-Fi). */
+  signalStrength?: number
+  /** Android: OS estimate of the first-hop downstream bandwidth in kbps. */
+  downstreamBandwidthKbps?: number
+  /** Android: OS estimate of the first-hop upstream bandwidth in kbps. */
+  upstreamBandwidthKbps?: number
+  /**
+   * The network is very limited, such as a satellite link: Android 16+ lacks
+   * NET_CAPABILITY_NOT_BANDWIDTH_CONSTRAINED, iOS 26+ isUltraConstrained.
+   */
+  bandwidthConstrained?: boolean
 }
+
+export type NetworkTransport =
+  | 'wifi'
+  | 'cellular'
+  | 'ethernet'
+  | 'bluetooth'
+  | 'vpn'
+  | 'wifiAware'
+  | 'usb'
+  | 'thread'
+  | 'satellite'
+  | 'loopback'
+  | 'other'
 
 export interface ReachabilityOptions {
   /**
@@ -515,10 +673,18 @@ export interface RttRangingOptions {
   includeOneSided?: boolean
   /** Ranging timeout in ms (1000-30000, default 10000). */
   timeout?: number
+  /**
+   * Android 12+: measurement frames per burst (2-31). More frames are slower
+   * and more accurate.
+   */
+  burstSize?: number
 }
 
 export interface RttRangingResult {
+  /** BSSID of the access point; empty for Wi-Fi Aware peers. */
   bssid: string
+  /** Wi-Fi Aware peer (rangeToWifiAwarePeers only). */
+  peerId?: string
   status: RttResultStatus
   /** Estimated distance in meters (success only). */
   distanceMeters?: number
@@ -532,6 +698,12 @@ export interface RttRangingResult {
   oneSided: boolean
   /** Wall-clock time of the measurement (ms since epoch). */
   timestamp: number
+  /** Android 14+: center frequency of the measurement channel in MHz. */
+  measurementFrequencyMhz?: number
+  /** Android 14+: bandwidth of the measurement in MHz. */
+  measurementBandwidthMhz?: number
+  /** Android 15+: measured with IEEE 802.11az non-trigger-based ranging. */
+  ntb?: boolean
 }
 
 export interface RttRangingOutcome {
@@ -784,7 +956,38 @@ export interface MunimWifi
 
   stopSuggestionConnectionListener(): void
 
+  /**
+   * Android 12+: observe whether the user lets this app suggest networks. The
+   * current status is delivered first.
+   *
+   * @returns false when unsupported (iOS, Android 11 and below).
+   */
+  startSuggestionApprovalListener(
+    onStatus: SuggestionApprovalCallback
+  ): boolean
+
+  stopSuggestionApprovalListener(): void
+
+  /**
+   * Android 13+ on devices with multi-internet concurrency: connect to a second
+   * Wi-Fi network that provides internet access, on `bandGhz`. Release it with
+   * releaseConnection(leaseId).
+   */
+  requestMultiInternetNetwork(
+    options: MultiInternetOptions
+  ): Promise<ConnectionOutcome>
+
+  /**
+   * Android 10+ with Easy Connect: hand a `DPP:` URI (Wi-Fi Easy Connect QR
+   * code) to the system, which lets the user send a saved network to that
+   * device. Resolves 'presented'.
+   */
+  provisionWithEasyConnect(uri: string): Promise<ConnectionOutcome>
+
   startLocalOnlyHotspot(): Promise<HotspotOutcome>
+
+  /** Android 16+: startLocalOnlyHotspot() with a custom configuration. */
+  startConfiguredHotspot(options: HotspotOptions): Promise<HotspotOutcome>
 
   stopLocalOnlyHotspot(reservationId: string): Promise<HotspotOutcome>
 
@@ -814,6 +1017,9 @@ export interface MunimWifi
   getIPAddresses(): Promise<IPAddressInfo | null>
 
   getWifiCapabilityStatus(): Promise<WifiCapabilityStatus>
+
+  /** Android: the Wi-Fi features the device and OS support. */
+  getWifiFeatures(): Promise<WifiFeatures>
 
   /**
    * Android: the scan throttle state, so apps can avoid scan requests that
