@@ -2181,9 +2181,22 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
     } else {
       null
     },
-    rssi = if (associated) link.rssi.takeIf { it > INVALID_RSSI && it < 0 }?.toDouble() else null,
-    txLinkSpeedMbps = if (associated) link.txLinkSpeedMbps.takeIf { it > 0 }?.toDouble() else null,
-    rxLinkSpeedMbps = if (associated) link.rxLinkSpeedMbps.takeIf { it > 0 }?.toDouble() else null,
+    // The per-link signal and speed getters are one release newer than MloLink.
+    rssi = if (associated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+      link.rssi.takeIf { it > INVALID_RSSI && it < 0 }?.toDouble()
+    } else {
+      null
+    },
+    txLinkSpeedMbps = if (associated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+      link.txLinkSpeedMbps.takeIf { it > 0 }?.toDouble()
+    } else {
+      null
+    },
+    rxLinkSpeedMbps = if (associated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+      link.rxLinkSpeedMbps.takeIf { it > 0 }?.toDouble()
+    } else {
+      null
+    },
   )
 
   private fun wifiStandard(standard: Int): WifiStandard = when (standard) {
@@ -2379,8 +2392,13 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
       hiddenSsid = info.hiddenSSID,
       apMldMacAddress = if (wifi7) info.apMldMacAddress?.toString() else null,
       mloLinks = if (wifi7) {
-        info.associatedMloLinks.takeIf { it.isNotEmpty() }
-          ?.map { toMloLink(it, associated = true) }?.toTypedArray()
+        // getAssociatedMloLinks() is API 34; Android 13 only lists the affiliated links.
+        val links = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+          info.associatedMloLinks
+        } else {
+          info.affiliatedMloLinks
+        }
+        links.takeIf { it.isNotEmpty() }?.map { toMloLink(it, associated = true) }?.toTypedArray()
       } else {
         null
       },
