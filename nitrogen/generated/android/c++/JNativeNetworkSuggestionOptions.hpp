@@ -12,9 +12,11 @@
 
 #include "EapMethod.hpp"
 #include "EapPhase2Method.hpp"
+#include "EapTlsVersion.hpp"
 #include "EnterpriseCredentials.hpp"
 #include "JEapMethod.hpp"
 #include "JEapPhase2Method.hpp"
+#include "JEapTlsVersion.hpp"
 #include "JEnterpriseCredentials.hpp"
 #include "JPasspointConfig.hpp"
 #include "JWifiSecurityType.hpp"
@@ -59,6 +61,20 @@ namespace margelo::nitro::munimwifi {
       jni::local_ref<JEnterpriseCredentials> enterprise = this->getFieldValue(fieldEnterprise);
       static const auto fieldPasspoint = clazz->getField<JPasspointConfig>("passpoint");
       jni::local_ref<JPasspointConfig> passpoint = this->getFieldValue(fieldPasspoint);
+      static const auto fieldPriority = clazz->getField<jni::JDouble>("priority");
+      jni::local_ref<jni::JDouble> priority = this->getFieldValue(fieldPriority);
+      static const auto fieldPriorityGroup = clazz->getField<jni::JDouble>("priorityGroup");
+      jni::local_ref<jni::JDouble> priorityGroup = this->getFieldValue(fieldPriorityGroup);
+      static const auto fieldMetered = clazz->getField<jni::JBoolean>("metered");
+      jni::local_ref<jni::JBoolean> metered = this->getFieldValue(fieldMetered);
+      static const auto fieldAutojoin = clazz->getField<jni::JBoolean>("autojoin");
+      jni::local_ref<jni::JBoolean> autojoin = this->getFieldValue(fieldAutojoin);
+      static const auto fieldShareCredentialsWithUser = clazz->getField<jni::JBoolean>("shareCredentialsWithUser");
+      jni::local_ref<jni::JBoolean> shareCredentialsWithUser = this->getFieldValue(fieldShareCredentialsWithUser);
+      static const auto fieldNonPersistentMac = clazz->getField<jni::JBoolean>("nonPersistentMac");
+      jni::local_ref<jni::JBoolean> nonPersistentMac = this->getFieldValue(fieldNonPersistentMac);
+      static const auto fieldWifi7Enabled = clazz->getField<jni::JBoolean>("wifi7Enabled");
+      jni::local_ref<jni::JBoolean> wifi7Enabled = this->getFieldValue(fieldWifi7Enabled);
       return NativeNetworkSuggestionOptions(
         ssid->toStdString(),
         securityType->toCpp(),
@@ -67,7 +83,14 @@ namespace margelo::nitro::munimwifi {
         hidden != nullptr ? std::make_optional(static_cast<bool>(hidden->value())) : std::nullopt,
         appInteractionRequired != nullptr ? std::make_optional(static_cast<bool>(appInteractionRequired->value())) : std::nullopt,
         enterprise != nullptr ? std::make_optional(enterprise->toCpp()) : std::nullopt,
-        passpoint != nullptr ? std::make_optional(passpoint->toCpp()) : std::nullopt
+        passpoint != nullptr ? std::make_optional(passpoint->toCpp()) : std::nullopt,
+        priority != nullptr ? std::make_optional(priority->value()) : std::nullopt,
+        priorityGroup != nullptr ? std::make_optional(priorityGroup->value()) : std::nullopt,
+        metered != nullptr ? std::make_optional(static_cast<bool>(metered->value())) : std::nullopt,
+        autojoin != nullptr ? std::make_optional(static_cast<bool>(autojoin->value())) : std::nullopt,
+        shareCredentialsWithUser != nullptr ? std::make_optional(static_cast<bool>(shareCredentialsWithUser->value())) : std::nullopt,
+        nonPersistentMac != nullptr ? std::make_optional(static_cast<bool>(nonPersistentMac->value())) : std::nullopt,
+        wifi7Enabled != nullptr ? std::make_optional(static_cast<bool>(wifi7Enabled->value())) : std::nullopt
       );
     }
 
@@ -77,7 +100,7 @@ namespace margelo::nitro::munimwifi {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeNetworkSuggestionOptions::javaobject> fromCpp(const NativeNetworkSuggestionOptions& value) {
-      using JSignature = JNativeNetworkSuggestionOptions(jni::alias_ref<jni::JString>, jni::alias_ref<JWifiSecurityType>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JEnterpriseCredentials>, jni::alias_ref<JPasspointConfig>);
+      using JSignature = JNativeNetworkSuggestionOptions(jni::alias_ref<jni::JString>, jni::alias_ref<JWifiSecurityType>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JEnterpriseCredentials>, jni::alias_ref<JPasspointConfig>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -89,7 +112,14 @@ namespace margelo::nitro::munimwifi {
         value.hidden.has_value() ? jni::JBoolean::valueOf(value.hidden.value()) : nullptr,
         value.appInteractionRequired.has_value() ? jni::JBoolean::valueOf(value.appInteractionRequired.value()) : nullptr,
         value.enterprise.has_value() ? JEnterpriseCredentials::fromCpp(value.enterprise.value()) : nullptr,
-        value.passpoint.has_value() ? JPasspointConfig::fromCpp(value.passpoint.value()) : nullptr
+        value.passpoint.has_value() ? JPasspointConfig::fromCpp(value.passpoint.value()) : nullptr,
+        value.priority.has_value() ? jni::JDouble::valueOf(value.priority.value()) : nullptr,
+        value.priorityGroup.has_value() ? jni::JDouble::valueOf(value.priorityGroup.value()) : nullptr,
+        value.metered.has_value() ? jni::JBoolean::valueOf(value.metered.value()) : nullptr,
+        value.autojoin.has_value() ? jni::JBoolean::valueOf(value.autojoin.value()) : nullptr,
+        value.shareCredentialsWithUser.has_value() ? jni::JBoolean::valueOf(value.shareCredentialsWithUser.value()) : nullptr,
+        value.nonPersistentMac.has_value() ? jni::JBoolean::valueOf(value.nonPersistentMac.value()) : nullptr,
+        value.wifi7Enabled.has_value() ? jni::JBoolean::valueOf(value.wifi7Enabled.value()) : nullptr
       );
     }
   };

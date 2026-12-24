@@ -34,11 +34,15 @@ namespace margelo::nitro::munimwifi { enum class NetworkState; }
 namespace margelo::nitro::munimwifi { struct CurrentNetworkInfo; }
 // Forward declaration of `NetworkLinkProperties` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct NetworkLinkProperties; }
+// Forward declaration of `NetworkTransport` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class NetworkTransport; }
 
 #include "NetworkState.hpp"
 #include <optional>
 #include "CurrentNetworkInfo.hpp"
 #include "NetworkLinkProperties.hpp"
+#include "NetworkTransport.hpp"
+#include <vector>
 
 namespace margelo::nitro::munimwifi {
 
@@ -55,10 +59,15 @@ namespace margelo::nitro::munimwifi {
     std::optional<bool> constrained     SWIFT_PRIVATE;
     std::optional<CurrentNetworkInfo> currentNetwork     SWIFT_PRIVATE;
     std::optional<NetworkLinkProperties> linkProperties     SWIFT_PRIVATE;
+    std::optional<std::vector<NetworkTransport>> transports     SWIFT_PRIVATE;
+    std::optional<double> signalStrength     SWIFT_PRIVATE;
+    std::optional<double> downstreamBandwidthKbps     SWIFT_PRIVATE;
+    std::optional<double> upstreamBandwidthKbps     SWIFT_PRIVATE;
+    std::optional<bool> bandwidthConstrained     SWIFT_PRIVATE;
 
   public:
     NetworkDiagnostics() = default;
-    explicit NetworkDiagnostics(double timestamp, NetworkState state, std::optional<bool> validated, std::optional<bool> captivePortal, std::optional<bool> metered, std::optional<bool> constrained, std::optional<CurrentNetworkInfo> currentNetwork, std::optional<NetworkLinkProperties> linkProperties): timestamp(timestamp), state(state), validated(validated), captivePortal(captivePortal), metered(metered), constrained(constrained), currentNetwork(currentNetwork), linkProperties(linkProperties) {}
+    explicit NetworkDiagnostics(double timestamp, NetworkState state, std::optional<bool> validated, std::optional<bool> captivePortal, std::optional<bool> metered, std::optional<bool> constrained, std::optional<CurrentNetworkInfo> currentNetwork, std::optional<NetworkLinkProperties> linkProperties, std::optional<std::vector<NetworkTransport>> transports, std::optional<double> signalStrength, std::optional<double> downstreamBandwidthKbps, std::optional<double> upstreamBandwidthKbps, std::optional<bool> bandwidthConstrained): timestamp(timestamp), state(state), validated(validated), captivePortal(captivePortal), metered(metered), constrained(constrained), currentNetwork(currentNetwork), linkProperties(linkProperties), transports(transports), signalStrength(signalStrength), downstreamBandwidthKbps(downstreamBandwidthKbps), upstreamBandwidthKbps(upstreamBandwidthKbps), bandwidthConstrained(bandwidthConstrained) {}
 
   public:
     friend bool operator==(const NetworkDiagnostics& lhs, const NetworkDiagnostics& rhs) = default;
@@ -81,7 +90,12 @@ namespace margelo::nitro {
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "metered"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "constrained"))),
         JSIConverter<std::optional<margelo::nitro::munimwifi::CurrentNetworkInfo>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "currentNetwork"))),
-        JSIConverter<std::optional<margelo::nitro::munimwifi::NetworkLinkProperties>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "linkProperties")))
+        JSIConverter<std::optional<margelo::nitro::munimwifi::NetworkLinkProperties>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "linkProperties"))),
+        JSIConverter<std::optional<std::vector<margelo::nitro::munimwifi::NetworkTransport>>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "transports"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "signalStrength"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "downstreamBandwidthKbps"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "upstreamBandwidthKbps"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bandwidthConstrained")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimwifi::NetworkDiagnostics& arg) {
@@ -94,6 +108,11 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "constrained"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.constrained));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "currentNetwork"), JSIConverter<std::optional<margelo::nitro::munimwifi::CurrentNetworkInfo>>::toJSI(runtime, arg.currentNetwork));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "linkProperties"), JSIConverter<std::optional<margelo::nitro::munimwifi::NetworkLinkProperties>>::toJSI(runtime, arg.linkProperties));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "transports"), JSIConverter<std::optional<std::vector<margelo::nitro::munimwifi::NetworkTransport>>>::toJSI(runtime, arg.transports));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "signalStrength"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.signalStrength));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "downstreamBandwidthKbps"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.downstreamBandwidthKbps));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "upstreamBandwidthKbps"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.upstreamBandwidthKbps));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "bandwidthConstrained"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.bandwidthConstrained));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -112,6 +131,11 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "constrained")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::munimwifi::CurrentNetworkInfo>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "currentNetwork")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::munimwifi::NetworkLinkProperties>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "linkProperties")))) return false;
+      if (!JSIConverter<std::optional<std::vector<margelo::nitro::munimwifi::NetworkTransport>>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "transports")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "signalStrength")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "downstreamBandwidthKbps")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "upstreamBandwidthKbps")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bandwidthConstrained")))) return false;
       return true;
     }
   };

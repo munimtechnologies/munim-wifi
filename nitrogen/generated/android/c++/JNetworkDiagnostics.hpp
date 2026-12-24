@@ -16,12 +16,14 @@
 #include "JMloLinkState.hpp"
 #include "JNetworkLinkProperties.hpp"
 #include "JNetworkState.hpp"
+#include "JNetworkTransport.hpp"
 #include "JWifiSecurityType.hpp"
 #include "JWifiStandard.hpp"
 #include "MloLink.hpp"
 #include "MloLinkState.hpp"
 #include "NetworkLinkProperties.hpp"
 #include "NetworkState.hpp"
+#include "NetworkTransport.hpp"
 #include "WifiSecurityType.hpp"
 #include "WifiStandard.hpp"
 #include <optional>
@@ -63,6 +65,16 @@ namespace margelo::nitro::munimwifi {
       jni::local_ref<JCurrentNetworkInfo> currentNetwork = this->getFieldValue(fieldCurrentNetwork);
       static const auto fieldLinkProperties = clazz->getField<JNetworkLinkProperties>("linkProperties");
       jni::local_ref<JNetworkLinkProperties> linkProperties = this->getFieldValue(fieldLinkProperties);
+      static const auto fieldTransports = clazz->getField<jni::JArrayClass<JNetworkTransport>>("transports");
+      jni::local_ref<jni::JArrayClass<JNetworkTransport>> transports = this->getFieldValue(fieldTransports);
+      static const auto fieldSignalStrength = clazz->getField<jni::JDouble>("signalStrength");
+      jni::local_ref<jni::JDouble> signalStrength = this->getFieldValue(fieldSignalStrength);
+      static const auto fieldDownstreamBandwidthKbps = clazz->getField<jni::JDouble>("downstreamBandwidthKbps");
+      jni::local_ref<jni::JDouble> downstreamBandwidthKbps = this->getFieldValue(fieldDownstreamBandwidthKbps);
+      static const auto fieldUpstreamBandwidthKbps = clazz->getField<jni::JDouble>("upstreamBandwidthKbps");
+      jni::local_ref<jni::JDouble> upstreamBandwidthKbps = this->getFieldValue(fieldUpstreamBandwidthKbps);
+      static const auto fieldBandwidthConstrained = clazz->getField<jni::JBoolean>("bandwidthConstrained");
+      jni::local_ref<jni::JBoolean> bandwidthConstrained = this->getFieldValue(fieldBandwidthConstrained);
       return NetworkDiagnostics(
         timestamp,
         state->toCpp(),
@@ -71,7 +83,21 @@ namespace margelo::nitro::munimwifi {
         metered != nullptr ? std::make_optional(static_cast<bool>(metered->value())) : std::nullopt,
         constrained != nullptr ? std::make_optional(static_cast<bool>(constrained->value())) : std::nullopt,
         currentNetwork != nullptr ? std::make_optional(currentNetwork->toCpp()) : std::nullopt,
-        linkProperties != nullptr ? std::make_optional(linkProperties->toCpp()) : std::nullopt
+        linkProperties != nullptr ? std::make_optional(linkProperties->toCpp()) : std::nullopt,
+        transports != nullptr ? std::make_optional([&](auto&& __input) {
+          size_t __size = __input->size();
+          std::vector<NetworkTransport> __vector;
+          __vector.reserve(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            auto __element = __input->getElement(__i);
+            __vector.push_back(__element->toCpp());
+          }
+          return __vector;
+        }(transports)) : std::nullopt,
+        signalStrength != nullptr ? std::make_optional(signalStrength->value()) : std::nullopt,
+        downstreamBandwidthKbps != nullptr ? std::make_optional(downstreamBandwidthKbps->value()) : std::nullopt,
+        upstreamBandwidthKbps != nullptr ? std::make_optional(upstreamBandwidthKbps->value()) : std::nullopt,
+        bandwidthConstrained != nullptr ? std::make_optional(static_cast<bool>(bandwidthConstrained->value())) : std::nullopt
       );
     }
 
@@ -81,7 +107,7 @@ namespace margelo::nitro::munimwifi {
      */
     [[maybe_unused]]
     static jni::local_ref<JNetworkDiagnostics::javaobject> fromCpp(const NetworkDiagnostics& value) {
-      using JSignature = JNetworkDiagnostics(double, jni::alias_ref<JNetworkState>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JCurrentNetworkInfo>, jni::alias_ref<JNetworkLinkProperties>);
+      using JSignature = JNetworkDiagnostics(double, jni::alias_ref<JNetworkState>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JCurrentNetworkInfo>, jni::alias_ref<JNetworkLinkProperties>, jni::alias_ref<jni::JArrayClass<JNetworkTransport>>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JBoolean>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -93,7 +119,21 @@ namespace margelo::nitro::munimwifi {
         value.metered.has_value() ? jni::JBoolean::valueOf(value.metered.value()) : nullptr,
         value.constrained.has_value() ? jni::JBoolean::valueOf(value.constrained.value()) : nullptr,
         value.currentNetwork.has_value() ? JCurrentNetworkInfo::fromCpp(value.currentNetwork.value()) : nullptr,
-        value.linkProperties.has_value() ? JNetworkLinkProperties::fromCpp(value.linkProperties.value()) : nullptr
+        value.linkProperties.has_value() ? JNetworkLinkProperties::fromCpp(value.linkProperties.value()) : nullptr,
+        value.transports.has_value() ? [&](auto&& __input) {
+          size_t __size = __input.size();
+          jni::local_ref<jni::JArrayClass<JNetworkTransport>> __array = jni::JArrayClass<JNetworkTransport>::newArray(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            const auto& __element = __input[__i];
+            auto __elementJni = JNetworkTransport::fromCpp(__element);
+            __array->setElement(__i, *__elementJni);
+          }
+          return __array;
+        }(value.transports.value()) : nullptr,
+        value.signalStrength.has_value() ? jni::JDouble::valueOf(value.signalStrength.value()) : nullptr,
+        value.downstreamBandwidthKbps.has_value() ? jni::JDouble::valueOf(value.downstreamBandwidthKbps.value()) : nullptr,
+        value.upstreamBandwidthKbps.has_value() ? jni::JDouble::valueOf(value.upstreamBandwidthKbps.value()) : nullptr,
+        value.bandwidthConstrained.has_value() ? jni::JBoolean::valueOf(value.bandwidthConstrained.value()) : nullptr
       );
     }
   };

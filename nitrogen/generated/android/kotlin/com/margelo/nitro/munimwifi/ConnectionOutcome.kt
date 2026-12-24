@@ -38,7 +38,10 @@ data class ConnectionOutcome(
   val boundProcess: Boolean,
   @DoNotStrip
   @Keep
-  val message: String?
+  val message: String?,
+  @DoNotStrip
+  @Keep
+  val failureReason: ConnectionFailureReason?
 ) {
   /* primary constructor */
 
@@ -52,6 +55,7 @@ data class ConnectionOutcome(
       && Objects.deepEquals(this.configurationId, other.configurationId)
       && Objects.deepEquals(this.boundProcess, other.boundProcess)
       && Objects.deepEquals(this.message, other.message)
+      && Objects.deepEquals(this.failureReason, other.failureReason)
   }
 
   override fun hashCode(): Int {
@@ -62,7 +66,8 @@ data class ConnectionOutcome(
       leaseId,
       configurationId,
       boundProcess,
-      message
+      message,
+      failureReason
     ).contentDeepHashCode()
   }
 
@@ -74,8 +79,8 @@ data class ConnectionOutcome(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(status: ConnectionStatus, mode: ConnectionMode, ssid: String?, leaseId: String?, configurationId: String?, boundProcess: Boolean, message: String?): ConnectionOutcome {
-      return ConnectionOutcome(status, mode, ssid, leaseId, configurationId, boundProcess, message)
+    private fun fromCpp(status: ConnectionStatus, mode: ConnectionMode, ssid: String?, leaseId: String?, configurationId: String?, boundProcess: Boolean, message: String?, failureReason: ConnectionFailureReason?): ConnectionOutcome {
+      return ConnectionOutcome(status, mode, ssid, leaseId, configurationId, boundProcess, message, failureReason)
     }
   }
 }

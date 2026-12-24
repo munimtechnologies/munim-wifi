@@ -12,8 +12,10 @@
 
 #include "EapMethod.hpp"
 #include "EapPhase2Method.hpp"
+#include "EapTlsVersion.hpp"
 #include "JEapMethod.hpp"
 #include "JEapPhase2Method.hpp"
+#include "JEapTlsVersion.hpp"
 #include <optional>
 #include <string>
 #include <vector>
@@ -59,6 +61,8 @@ namespace margelo::nitro::munimwifi {
       jni::local_ref<jni::JString> clientCertificatePassword = this->getFieldValue(fieldClientCertificatePassword);
       static const auto fieldWpa3 = clazz->getField<jni::JBoolean>("wpa3");
       jni::local_ref<jni::JBoolean> wpa3 = this->getFieldValue(fieldWpa3);
+      static const auto fieldTlsVersion = clazz->getField<JEapTlsVersion>("tlsVersion");
+      jni::local_ref<JEapTlsVersion> tlsVersion = this->getFieldValue(fieldTlsVersion);
       return EnterpriseCredentials(
         method->toCpp(),
         phase2 != nullptr ? std::make_optional(phase2->toCpp()) : std::nullopt,
@@ -88,7 +92,8 @@ namespace margelo::nitro::munimwifi {
         }(caCertificates)) : std::nullopt,
         clientCertificate != nullptr ? std::make_optional(clientCertificate->toStdString()) : std::nullopt,
         clientCertificatePassword != nullptr ? std::make_optional(clientCertificatePassword->toStdString()) : std::nullopt,
-        wpa3 != nullptr ? std::make_optional(static_cast<bool>(wpa3->value())) : std::nullopt
+        wpa3 != nullptr ? std::make_optional(static_cast<bool>(wpa3->value())) : std::nullopt,
+        tlsVersion != nullptr ? std::make_optional(tlsVersion->toCpp()) : std::nullopt
       );
     }
 
@@ -98,7 +103,7 @@ namespace margelo::nitro::munimwifi {
      */
     [[maybe_unused]]
     static jni::local_ref<JEnterpriseCredentials::javaobject> fromCpp(const EnterpriseCredentials& value) {
-      using JSignature = JEnterpriseCredentials(jni::alias_ref<JEapMethod>, jni::alias_ref<JEapPhase2Method>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JBoolean>);
+      using JSignature = JEnterpriseCredentials(jni::alias_ref<JEapMethod>, jni::alias_ref<JEapPhase2Method>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<JEapTlsVersion>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -131,7 +136,8 @@ namespace margelo::nitro::munimwifi {
         }(value.caCertificates.value()) : nullptr,
         value.clientCertificate.has_value() ? jni::make_jstring(value.clientCertificate.value()) : nullptr,
         value.clientCertificatePassword.has_value() ? jni::make_jstring(value.clientCertificatePassword.value()) : nullptr,
-        value.wpa3.has_value() ? jni::JBoolean::valueOf(value.wpa3.value()) : nullptr
+        value.wpa3.has_value() ? jni::JBoolean::valueOf(value.wpa3.value()) : nullptr,
+        value.tlsVersion.has_value() ? JEapTlsVersion::fromCpp(value.tlsVersion.value()) : nullptr
       );
     }
   };

@@ -85,6 +85,12 @@ namespace margelo::nitro::munimwifi {
       jni::local_ref<jni::JString> apMldMacAddress = this->getFieldValue(fieldApMldMacAddress);
       static const auto fieldMloLinks = clazz->getField<jni::JArrayClass<JMloLink>>("mloLinks");
       jni::local_ref<jni::JArrayClass<JMloLink>> mloLinks = this->getFieldValue(fieldMloLinks);
+      static const auto fieldApMloLinkId = clazz->getField<jni::JDouble>("apMloLinkId");
+      jni::local_ref<jni::JDouble> apMloLinkId = this->getFieldValue(fieldApMloLinkId);
+      static const auto fieldPasspointFqdn = clazz->getField<jni::JString>("passpointFqdn");
+      jni::local_ref<jni::JString> passpointFqdn = this->getFieldValue(fieldPasspointFqdn);
+      static const auto fieldPasspointProviderName = clazz->getField<jni::JString>("passpointProviderName");
+      jni::local_ref<jni::JString> passpointProviderName = this->getFieldValue(fieldPasspointProviderName);
       return CurrentNetworkInfo(
         ssid->toStdString(),
         bssid->toStdString(),
@@ -134,7 +140,10 @@ namespace margelo::nitro::munimwifi {
             __vector.push_back(__element->toCpp());
           }
           return __vector;
-        }(mloLinks)) : std::nullopt
+        }(mloLinks)) : std::nullopt,
+        apMloLinkId != nullptr ? std::make_optional(apMloLinkId->value()) : std::nullopt,
+        passpointFqdn != nullptr ? std::make_optional(passpointFqdn->toStdString()) : std::nullopt,
+        passpointProviderName != nullptr ? std::make_optional(passpointProviderName->toStdString()) : std::nullopt
       );
     }
 
@@ -144,7 +153,7 @@ namespace margelo::nitro::munimwifi {
      */
     [[maybe_unused]]
     static jni::local_ref<JCurrentNetworkInfo::javaobject> fromCpp(const CurrentNetworkInfo& value) {
-      using JSignature = JCurrentNetworkInfo(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<JWifiSecurityType>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JWifiStandard>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<JMloLink>>);
+      using JSignature = JCurrentNetworkInfo(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<JWifiSecurityType>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JWifiStandard>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<JMloLink>>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -197,7 +206,10 @@ namespace margelo::nitro::munimwifi {
             __array->setElement(__i, *__elementJni);
           }
           return __array;
-        }(value.mloLinks.value()) : nullptr
+        }(value.mloLinks.value()) : nullptr,
+        value.apMloLinkId.has_value() ? jni::JDouble::valueOf(value.apMloLinkId.value()) : nullptr,
+        value.passpointFqdn.has_value() ? jni::make_jstring(value.passpointFqdn.value()) : nullptr,
+        value.passpointProviderName.has_value() ? jni::make_jstring(value.passpointProviderName.value()) : nullptr
       );
     }
   };

@@ -22,6 +22,28 @@
         "language": "kotlin",
         "implementationClassName": "HybridMunimWifi"
       }
+    },
+    "MunimWifiAware": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridMunimWifiAware"
+      },
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridMunimWifiAware"
+      }
+    },
+    "MunimWifiDirect": {
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridMunimWifiDirect"
+      }
+    },
+    "MunimWifiAccessory": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridMunimWifiAccessory"
+      }
     }
   },
   "ignorePaths": [

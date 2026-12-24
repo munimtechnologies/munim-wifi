@@ -23,6 +23,10 @@ public extension ConnectionMode {
         self = .managedconfiguration
       case "userSavedNetwork":
         self = .usersavednetwork
+      case "multiInternet":
+        self = .multiinternet
+      case "easyConnect":
+        self = .easyconnect
       default:
         return nil
     }
@@ -39,6 +43,10 @@ public extension ConnectionMode {
         return "managedConfiguration"
       case .usersavednetwork:
         return "userSavedNetwork"
+      case .multiinternet:
+        return "multiInternet"
+      case .easyconnect:
+        return "easyConnect"
     }
   }
 }

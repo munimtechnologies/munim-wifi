@@ -12,6 +12,8 @@
 namespace margelo::nitro::munimwifi { enum class CapabilityAvailability; }
 // Forward declaration of `ChannelInfo` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct ChannelInfo; }
+// Forward declaration of `ConnectionFailureReason` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class ConnectionFailureReason; }
 // Forward declaration of `ConnectionMode` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class ConnectionMode; }
 // Forward declaration of `ConnectionOptions` to properly resolve imports.
@@ -28,12 +30,20 @@ namespace margelo::nitro::munimwifi { struct DiscoveredService; }
 namespace margelo::nitro::munimwifi { enum class EapMethod; }
 // Forward declaration of `EapPhase2Method` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class EapPhase2Method; }
+// Forward declaration of `EapTlsVersion` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class EapTlsVersion; }
 // Forward declaration of `EnterpriseCredentials` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct EnterpriseCredentials; }
+// Forward declaration of `HotspotOptions` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct HotspotOptions; }
 // Forward declaration of `HotspotOutcome` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct HotspotOutcome; }
 // Forward declaration of `HotspotStatus` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class HotspotStatus; }
+// Forward declaration of `HybridMunimWifiAccessorySpec` to properly resolve imports.
+namespace margelo::nitro::munimwifi { class HybridMunimWifiAccessorySpec; }
+// Forward declaration of `HybridMunimWifiAwareSpec` to properly resolve imports.
+namespace margelo::nitro::munimwifi { class HybridMunimWifiAwareSpec; }
 // Forward declaration of `HybridMunimWifiSpec` to properly resolve imports.
 namespace margelo::nitro::munimwifi { class HybridMunimWifiSpec; }
 // Forward declaration of `IPAddressInfo` to properly resolve imports.
@@ -44,16 +54,26 @@ namespace margelo::nitro::munimwifi { struct Location; }
 namespace margelo::nitro::munimwifi { enum class MloLinkState; }
 // Forward declaration of `MloLink` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct MloLink; }
+// Forward declaration of `MultiInternetMode` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class MultiInternetMode; }
+// Forward declaration of `MultiInternetOptions` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct MultiInternetOptions; }
 // Forward declaration of `NativeConnectionOptions` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct NativeConnectionOptions; }
 // Forward declaration of `NativeNetworkSuggestionOptions` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct NativeNetworkSuggestionOptions; }
+// Forward declaration of `NativeWifiAwarePairOptions` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct NativeWifiAwarePairOptions; }
+// Forward declaration of `NativeWifiAwareSessionOptions` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct NativeWifiAwareSessionOptions; }
 // Forward declaration of `NetworkDiagnostics` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct NetworkDiagnostics; }
 // Forward declaration of `NetworkLinkProperties` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct NetworkLinkProperties; }
 // Forward declaration of `NetworkState` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class NetworkState; }
+// Forward declaration of `NetworkTransport` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class NetworkTransport; }
 // Forward declaration of `PasspointConfig` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct PasspointConfig; }
 // Forward declaration of `PermissionState` to properly resolve imports.
@@ -80,6 +100,8 @@ namespace margelo::nitro::munimwifi { struct ScanThrottleStatus; }
 namespace margelo::nitro::munimwifi { struct ServiceDiscoveryOptions; }
 // Forward declaration of `ServiceTxtEntry` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct ServiceTxtEntry; }
+// Forward declaration of `SuggestionApprovalStatus` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class SuggestionApprovalStatus; }
 // Forward declaration of `SuggestionConnectionEventType` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class SuggestionConnectionEventType; }
 // Forward declaration of `SuggestionConnectionEvent` to properly resolve imports.
@@ -90,12 +112,52 @@ namespace margelo::nitro::munimwifi { enum class SuggestionFailureReason; }
 namespace margelo::nitro::munimwifi { struct SuggestionOutcome; }
 // Forward declaration of `SuggestionStatus` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class SuggestionStatus; }
+// Forward declaration of `WifiAccessoryEventType` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiAccessoryEventType; }
+// Forward declaration of `WifiAccessoryEvent` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAccessoryEvent; }
+// Forward declaration of `WifiAccessoryPickerItem` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAccessoryPickerItem; }
+// Forward declaration of `WifiAccessoryState` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiAccessoryState; }
+// Forward declaration of `WifiAccessory` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAccessory; }
+// Forward declaration of `WifiAwareBootstrappingMethod` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiAwareBootstrappingMethod; }
+// Forward declaration of `WifiAwareCipherSuite` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiAwareCipherSuite; }
+// Forward declaration of `WifiAwareConnectOptions` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAwareConnectOptions; }
+// Forward declaration of `WifiAwareConnectionInfo` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAwareConnectionInfo; }
+// Forward declaration of `WifiAwareConnectionOutcome` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAwareConnectionOutcome; }
+// Forward declaration of `WifiAwareEventType` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiAwareEventType; }
+// Forward declaration of `WifiAwareEvent` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAwareEvent; }
+// Forward declaration of `WifiAwarePairedDevice` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAwarePairedDevice; }
+// Forward declaration of `WifiAwarePairingOptions` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAwarePairingOptions; }
+// Forward declaration of `WifiAwarePerformanceMode` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiAwarePerformanceMode; }
+// Forward declaration of `WifiAwareRole` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiAwareRole; }
+// Forward declaration of `WifiAwareStatus` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiAwareStatus; }
 // Forward declaration of `WifiCapabilityStatus` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct WifiCapabilityStatus; }
+// Forward declaration of `WifiFeatures` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiFeatures; }
 // Forward declaration of `WifiFingerprint` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct WifiFingerprint; }
 // Forward declaration of `WifiNetwork` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct WifiNetwork; }
+// Forward declaration of `WifiOperationOutcome` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiOperationOutcome; }
+// Forward declaration of `WifiOperationStatus` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class WifiOperationStatus; }
 // Forward declaration of `WifiRadioState` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class WifiRadioState; }
 // Forward declaration of `WifiSecurityType` to properly resolve imports.
@@ -108,6 +170,7 @@ namespace margelo::nitro::munimwifi { struct WifiStateEvent; }
 // Include C++ defined types
 #include "CapabilityAvailability.hpp"
 #include "ChannelInfo.hpp"
+#include "ConnectionFailureReason.hpp"
 #include "ConnectionMode.hpp"
 #include "ConnectionOptions.hpp"
 #include "ConnectionOutcome.hpp"
@@ -116,19 +179,28 @@ namespace margelo::nitro::munimwifi { struct WifiStateEvent; }
 #include "DiscoveredService.hpp"
 #include "EapMethod.hpp"
 #include "EapPhase2Method.hpp"
+#include "EapTlsVersion.hpp"
 #include "EnterpriseCredentials.hpp"
+#include "HotspotOptions.hpp"
 #include "HotspotOutcome.hpp"
 #include "HotspotStatus.hpp"
+#include "HybridMunimWifiAccessorySpec.hpp"
+#include "HybridMunimWifiAwareSpec.hpp"
 #include "HybridMunimWifiSpec.hpp"
 #include "IPAddressInfo.hpp"
 #include "Location.hpp"
 #include "MloLink.hpp"
 #include "MloLinkState.hpp"
+#include "MultiInternetMode.hpp"
+#include "MultiInternetOptions.hpp"
 #include "NativeConnectionOptions.hpp"
 #include "NativeNetworkSuggestionOptions.hpp"
+#include "NativeWifiAwarePairOptions.hpp"
+#include "NativeWifiAwareSessionOptions.hpp"
 #include "NetworkDiagnostics.hpp"
 #include "NetworkLinkProperties.hpp"
 #include "NetworkState.hpp"
+#include "NetworkTransport.hpp"
 #include "PasspointConfig.hpp"
 #include "PermissionState.hpp"
 #include "ReachabilityOptions.hpp"
@@ -142,18 +214,40 @@ namespace margelo::nitro::munimwifi { struct WifiStateEvent; }
 #include "ScanThrottleStatus.hpp"
 #include "ServiceDiscoveryOptions.hpp"
 #include "ServiceTxtEntry.hpp"
+#include "SuggestionApprovalStatus.hpp"
 #include "SuggestionConnectionEvent.hpp"
 #include "SuggestionConnectionEventType.hpp"
 #include "SuggestionFailureReason.hpp"
 #include "SuggestionOutcome.hpp"
 #include "SuggestionStatus.hpp"
+#include "WifiAccessory.hpp"
+#include "WifiAccessoryEvent.hpp"
+#include "WifiAccessoryEventType.hpp"
+#include "WifiAccessoryPickerItem.hpp"
+#include "WifiAccessoryState.hpp"
+#include "WifiAwareBootstrappingMethod.hpp"
+#include "WifiAwareCipherSuite.hpp"
+#include "WifiAwareConnectOptions.hpp"
+#include "WifiAwareConnectionInfo.hpp"
+#include "WifiAwareConnectionOutcome.hpp"
+#include "WifiAwareEvent.hpp"
+#include "WifiAwareEventType.hpp"
+#include "WifiAwarePairedDevice.hpp"
+#include "WifiAwarePairingOptions.hpp"
+#include "WifiAwarePerformanceMode.hpp"
+#include "WifiAwareRole.hpp"
+#include "WifiAwareStatus.hpp"
 #include "WifiCapabilityStatus.hpp"
+#include "WifiFeatures.hpp"
 #include "WifiFingerprint.hpp"
 #include "WifiNetwork.hpp"
+#include "WifiOperationOutcome.hpp"
+#include "WifiOperationStatus.hpp"
 #include "WifiRadioState.hpp"
 #include "WifiSecurityType.hpp"
 #include "WifiStandard.hpp"
 #include "WifiStateEvent.hpp"
+#include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/Null.hpp>
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/Result.hpp>
@@ -175,6 +269,10 @@ namespace margelo::nitro::munimwifi { struct WifiStateEvent; }
 #include <NitroModules/DateToChronoDate.hpp>
 
 // Forward declarations of Swift defined types
+// Forward declaration of `HybridMunimWifiAccessorySpec_cxx` to properly resolve imports.
+namespace MunimWifi { class HybridMunimWifiAccessorySpec_cxx; }
+// Forward declaration of `HybridMunimWifiAwareSpec_cxx` to properly resolve imports.
+namespace MunimWifi { class HybridMunimWifiAwareSpec_cxx; }
 // Forward declaration of `HybridMunimWifiSpec_cxx` to properly resolve imports.
 namespace MunimWifi { class HybridMunimWifiSpec_cxx; }
 

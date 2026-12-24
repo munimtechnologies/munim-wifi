@@ -18,7 +18,7 @@ public extension NetworkDiagnostics {
   /**
    * Create a new instance of `NetworkDiagnostics`.
    */
-  init(timestamp: Double, state: NetworkState, validated: Bool?, captivePortal: Bool?, metered: Bool?, constrained: Bool?, currentNetwork: CurrentNetworkInfo?, linkProperties: NetworkLinkProperties?) {
+  init(timestamp: Double, state: NetworkState, validated: Bool?, captivePortal: Bool?, metered: Bool?, constrained: Bool?, currentNetwork: CurrentNetworkInfo?, linkProperties: NetworkLinkProperties?, transports: [NetworkTransport]?, signalStrength: Double?, downstreamBandwidthKbps: Double?, upstreamBandwidthKbps: Double?, bandwidthConstrained: Bool?) {
     self.init(timestamp, state, { () -> bridge.std__optional_bool_ in
       if let __unwrappedValue = validated {
         return bridge.create_std__optional_bool_(__unwrappedValue)
@@ -52,6 +52,42 @@ public extension NetworkDiagnostics {
     }(), { () -> bridge.std__optional_NetworkLinkProperties_ in
       if let __unwrappedValue = linkProperties {
         return bridge.create_std__optional_NetworkLinkProperties_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_std__vector_NetworkTransport__ in
+      if let __unwrappedValue = transports {
+        return bridge.create_std__optional_std__vector_NetworkTransport__({ () -> bridge.std__vector_NetworkTransport_ in
+          var __vector = bridge.create_std__vector_NetworkTransport_(__unwrappedValue.count)
+          for __item in __unwrappedValue {
+            __vector.push_back(__item)
+          }
+          return __vector
+        }())
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = signalStrength {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = downstreamBandwidthKbps {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = upstreamBandwidthKbps {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = bandwidthConstrained {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
       } else {
         return .init()
       }
@@ -125,4 +161,77 @@ public extension NetworkDiagnostics {
   var linkProperties: NetworkLinkProperties? {
     return (bridge.has_value_std__optional_NetworkLinkProperties_(self.__linkProperties) ? bridge.get_std__optional_NetworkLinkProperties_(self.__linkProperties) : nil)
   }
+  
+  @inline(__always)
+  var transports: [NetworkTransport]? {
+    return { () -> [NetworkTransport]? in
+      if bridge.has_value_std__optional_std__vector_NetworkTransport__(self.__transports) {
+        let __unwrapped = bridge.get_std__optional_std__vector_NetworkTransport__(self.__transports)
+        return __nitroNetworkTransportVectorToArray(__unwrapped)
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var signalStrength: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__signalStrength) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__signalStrength)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var downstreamBandwidthKbps: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__downstreamBandwidthKbps) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__downstreamBandwidthKbps)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var upstreamBandwidthKbps: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__upstreamBandwidthKbps) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__upstreamBandwidthKbps)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var bandwidthConstrained: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__bandwidthConstrained) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__bandwidthConstrained)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+}
+
+@inline(__always)
+fileprivate func __nitroNetworkTransportVectorToArray(_ __vector: margelo.nitro.munimwifi.bridge.swift.std__vector_NetworkTransport_) -> [NetworkTransport] {
+  var __result: [NetworkTransport] = []
+  let __count = Int(__vector.size())
+  __result.reserveCapacity(__count)
+  var __index = 0
+  while __index < __count {
+    __result.append(__vector[__index])
+    __index += 1
+  }
+  return __result
 }

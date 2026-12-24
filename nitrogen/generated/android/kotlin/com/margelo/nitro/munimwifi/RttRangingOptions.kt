@@ -26,7 +26,10 @@ data class RttRangingOptions(
   val includeOneSided: Boolean?,
   @DoNotStrip
   @Keep
-  val timeout: Double?
+  val timeout: Double?,
+  @DoNotStrip
+  @Keep
+  val burstSize: Double?
 ) {
   /* primary constructor */
 
@@ -36,13 +39,15 @@ data class RttRangingOptions(
     return Objects.deepEquals(this.bssids, other.bssids)
       && Objects.deepEquals(this.includeOneSided, other.includeOneSided)
       && Objects.deepEquals(this.timeout, other.timeout)
+      && Objects.deepEquals(this.burstSize, other.burstSize)
   }
 
   override fun hashCode(): Int {
     return arrayOf<Any?>(
       bssids,
       includeOneSided,
-      timeout
+      timeout,
+      burstSize
     ).contentDeepHashCode()
   }
 
@@ -54,8 +59,8 @@ data class RttRangingOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(bssids: Array<String>?, includeOneSided: Boolean?, timeout: Double?): RttRangingOptions {
-      return RttRangingOptions(bssids, includeOneSided, timeout)
+    private fun fromCpp(bssids: Array<String>?, includeOneSided: Boolean?, timeout: Double?, burstSize: Double?): RttRangingOptions {
+      return RttRangingOptions(bssids, includeOneSided, timeout, burstSize)
     }
   }
 }

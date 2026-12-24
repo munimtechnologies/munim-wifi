@@ -50,7 +50,10 @@ data class EnterpriseCredentials(
   val clientCertificatePassword: String?,
   @DoNotStrip
   @Keep
-  val wpa3: Boolean?
+  val wpa3: Boolean?,
+  @DoNotStrip
+  @Keep
+  val tlsVersion: EapTlsVersion?
 ) {
   /* primary constructor */
 
@@ -68,6 +71,7 @@ data class EnterpriseCredentials(
       && Objects.deepEquals(this.clientCertificate, other.clientCertificate)
       && Objects.deepEquals(this.clientCertificatePassword, other.clientCertificatePassword)
       && Objects.deepEquals(this.wpa3, other.wpa3)
+      && Objects.deepEquals(this.tlsVersion, other.tlsVersion)
   }
 
   override fun hashCode(): Int {
@@ -82,7 +86,8 @@ data class EnterpriseCredentials(
       caCertificates,
       clientCertificate,
       clientCertificatePassword,
-      wpa3
+      wpa3,
+      tlsVersion
     ).contentDeepHashCode()
   }
 
@@ -94,8 +99,8 @@ data class EnterpriseCredentials(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(method: EapMethod, phase2: EapPhase2Method?, identity: String?, anonymousIdentity: String?, password: String?, serverDomain: String?, trustedServerNames: Array<String>?, caCertificates: Array<String>?, clientCertificate: String?, clientCertificatePassword: String?, wpa3: Boolean?): EnterpriseCredentials {
-      return EnterpriseCredentials(method, phase2, identity, anonymousIdentity, password, serverDomain, trustedServerNames, caCertificates, clientCertificate, clientCertificatePassword, wpa3)
+    private fun fromCpp(method: EapMethod, phase2: EapPhase2Method?, identity: String?, anonymousIdentity: String?, password: String?, serverDomain: String?, trustedServerNames: Array<String>?, caCertificates: Array<String>?, clientCertificate: String?, clientCertificatePassword: String?, wpa3: Boolean?, tlsVersion: EapTlsVersion?): EnterpriseCredentials {
+      return EnterpriseCredentials(method, phase2, identity, anonymousIdentity, password, serverDomain, trustedServerNames, caCertificates, clientCertificate, clientCertificatePassword, wpa3, tlsVersion)
     }
   }
 }

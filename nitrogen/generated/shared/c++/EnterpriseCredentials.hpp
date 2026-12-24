@@ -32,12 +32,15 @@
 namespace margelo::nitro::munimwifi { enum class EapMethod; }
 // Forward declaration of `EapPhase2Method` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class EapPhase2Method; }
+// Forward declaration of `EapTlsVersion` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class EapTlsVersion; }
 
 #include "EapMethod.hpp"
 #include "EapPhase2Method.hpp"
 #include <optional>
 #include <string>
 #include <vector>
+#include "EapTlsVersion.hpp"
 
 namespace margelo::nitro::munimwifi {
 
@@ -57,10 +60,11 @@ namespace margelo::nitro::munimwifi {
     std::optional<std::string> clientCertificate     SWIFT_PRIVATE;
     std::optional<std::string> clientCertificatePassword     SWIFT_PRIVATE;
     std::optional<bool> wpa3     SWIFT_PRIVATE;
+    std::optional<EapTlsVersion> tlsVersion     SWIFT_PRIVATE;
 
   public:
     EnterpriseCredentials() = default;
-    explicit EnterpriseCredentials(EapMethod method, std::optional<EapPhase2Method> phase2, std::optional<std::string> identity, std::optional<std::string> anonymousIdentity, std::optional<std::string> password, std::optional<std::string> serverDomain, std::optional<std::vector<std::string>> trustedServerNames, std::optional<std::vector<std::string>> caCertificates, std::optional<std::string> clientCertificate, std::optional<std::string> clientCertificatePassword, std::optional<bool> wpa3): method(method), phase2(phase2), identity(identity), anonymousIdentity(anonymousIdentity), password(password), serverDomain(serverDomain), trustedServerNames(trustedServerNames), caCertificates(caCertificates), clientCertificate(clientCertificate), clientCertificatePassword(clientCertificatePassword), wpa3(wpa3) {}
+    explicit EnterpriseCredentials(EapMethod method, std::optional<EapPhase2Method> phase2, std::optional<std::string> identity, std::optional<std::string> anonymousIdentity, std::optional<std::string> password, std::optional<std::string> serverDomain, std::optional<std::vector<std::string>> trustedServerNames, std::optional<std::vector<std::string>> caCertificates, std::optional<std::string> clientCertificate, std::optional<std::string> clientCertificatePassword, std::optional<bool> wpa3, std::optional<EapTlsVersion> tlsVersion): method(method), phase2(phase2), identity(identity), anonymousIdentity(anonymousIdentity), password(password), serverDomain(serverDomain), trustedServerNames(trustedServerNames), caCertificates(caCertificates), clientCertificate(clientCertificate), clientCertificatePassword(clientCertificatePassword), wpa3(wpa3), tlsVersion(tlsVersion) {}
 
   public:
     friend bool operator==(const EnterpriseCredentials& lhs, const EnterpriseCredentials& rhs) = default;
@@ -86,7 +90,8 @@ namespace margelo::nitro {
         JSIConverter<std::optional<std::vector<std::string>>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "caCertificates"))),
         JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "clientCertificate"))),
         JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "clientCertificatePassword"))),
-        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "wpa3")))
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "wpa3"))),
+        JSIConverter<std::optional<margelo::nitro::munimwifi::EapTlsVersion>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "tlsVersion")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimwifi::EnterpriseCredentials& arg) {
@@ -102,6 +107,7 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "clientCertificate"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.clientCertificate));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "clientCertificatePassword"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.clientCertificatePassword));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "wpa3"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.wpa3));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "tlsVersion"), JSIConverter<std::optional<margelo::nitro::munimwifi::EapTlsVersion>>::toJSI(runtime, arg.tlsVersion));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -123,6 +129,7 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "clientCertificate")))) return false;
       if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "clientCertificatePassword")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "wpa3")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::munimwifi::EapTlsVersion>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "tlsVersion")))) return false;
       return true;
     }
   };

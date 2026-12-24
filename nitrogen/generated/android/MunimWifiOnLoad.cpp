@@ -19,9 +19,15 @@
 #include "JFunc_void_std__vector_WifiNetwork__ScanResultInfo.hpp"
 #include "JFunc_void_std__string.hpp"
 #include "JFunc_void_SuggestionConnectionEvent.hpp"
+#include "JFunc_void_SuggestionApprovalStatus.hpp"
 #include "JFunc_void_NetworkDiagnostics.hpp"
 #include "JFunc_void_WifiStateEvent.hpp"
 #include "JFunc_void_DiscoveredService.hpp"
+#include "JHybridMunimWifiAwareSpec.hpp"
+#include "JFunc_void_bool.hpp"
+#include "JFunc_void_WifiAwareEvent.hpp"
+#include "JHybridMunimWifiDirectSpec.hpp"
+#include "JFunc_void_WifiDirectEvent.hpp"
 #include <NitroModules/DefaultConstructableObject.hpp>
 
 namespace margelo::nitro::munimwifi {
@@ -40,6 +46,22 @@ struct JHybridMunimWifiSpecImpl: public jni::JavaClass<JHybridMunimWifiSpecImpl,
     return javaPart->getJHybridMunimWifiSpec();
   }
 };
+struct JHybridMunimWifiAwareSpecImpl: public jni::JavaClass<JHybridMunimWifiAwareSpecImpl, JHybridMunimWifiAwareSpec::JavaPart> {
+  static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/munimwifi/HybridMunimWifiAware;";
+  static std::shared_ptr<JHybridMunimWifiAwareSpec> create() {
+    static const auto constructorFn = javaClassStatic()->getConstructor<JHybridMunimWifiAwareSpecImpl::javaobject()>();
+    jni::local_ref<JHybridMunimWifiAwareSpec::JavaPart> javaPart = javaClassStatic()->newObject(constructorFn);
+    return javaPart->getJHybridMunimWifiAwareSpec();
+  }
+};
+struct JHybridMunimWifiDirectSpecImpl: public jni::JavaClass<JHybridMunimWifiDirectSpecImpl, JHybridMunimWifiDirectSpec::JavaPart> {
+  static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/munimwifi/HybridMunimWifiDirect;";
+  static std::shared_ptr<JHybridMunimWifiDirectSpec> create() {
+    static const auto constructorFn = javaClassStatic()->getConstructor<JHybridMunimWifiDirectSpecImpl::javaobject()>();
+    jni::local_ref<JHybridMunimWifiDirectSpec::JavaPart> javaPart = javaClassStatic()->newObject(constructorFn);
+    return javaPart->getJHybridMunimWifiDirectSpec();
+  }
+};
 
 void registerAllNatives() {
   using namespace margelo::nitro;
@@ -50,15 +72,33 @@ void registerAllNatives() {
   margelo::nitro::munimwifi::JFunc_void_std__vector_WifiNetwork__ScanResultInfo_cxx::registerNatives();
   margelo::nitro::munimwifi::JFunc_void_std__string_cxx::registerNatives();
   margelo::nitro::munimwifi::JFunc_void_SuggestionConnectionEvent_cxx::registerNatives();
+  margelo::nitro::munimwifi::JFunc_void_SuggestionApprovalStatus_cxx::registerNatives();
   margelo::nitro::munimwifi::JFunc_void_NetworkDiagnostics_cxx::registerNatives();
   margelo::nitro::munimwifi::JFunc_void_WifiStateEvent_cxx::registerNatives();
   margelo::nitro::munimwifi::JFunc_void_DiscoveredService_cxx::registerNatives();
+  margelo::nitro::munimwifi::JHybridMunimWifiAwareSpec::CxxPart::registerNatives();
+  margelo::nitro::munimwifi::JFunc_void_bool_cxx::registerNatives();
+  margelo::nitro::munimwifi::JFunc_void_WifiAwareEvent_cxx::registerNatives();
+  margelo::nitro::munimwifi::JHybridMunimWifiDirectSpec::CxxPart::registerNatives();
+  margelo::nitro::munimwifi::JFunc_void_WifiDirectEvent_cxx::registerNatives();
 
   // Register Nitro Hybrid Objects
   HybridObjectRegistry::registerHybridObjectConstructor(
     "MunimWifi",
     []() -> std::shared_ptr<HybridObject> {
       return JHybridMunimWifiSpecImpl::create();
+    }
+  );
+  HybridObjectRegistry::registerHybridObjectConstructor(
+    "MunimWifiAware",
+    []() -> std::shared_ptr<HybridObject> {
+      return JHybridMunimWifiAwareSpecImpl::create();
+    }
+  );
+  HybridObjectRegistry::registerHybridObjectConstructor(
+    "MunimWifiDirect",
+    []() -> std::shared_ptr<HybridObject> {
+      return JHybridMunimWifiDirectSpecImpl::create();
     }
   );
 }

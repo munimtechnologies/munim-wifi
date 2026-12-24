@@ -18,7 +18,7 @@ public extension ConnectionOutcome {
   /**
    * Create a new instance of `ConnectionOutcome`.
    */
-  init(status: ConnectionStatus, mode: ConnectionMode, ssid: String?, leaseId: String?, configurationId: String?, boundProcess: Bool, message: String?) {
+  init(status: ConnectionStatus, mode: ConnectionMode, ssid: String?, leaseId: String?, configurationId: String?, boundProcess: Bool, message: String?, failureReason: ConnectionFailureReason?) {
     self.init(status, mode, { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = ssid {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
@@ -40,6 +40,12 @@ public extension ConnectionOutcome {
     }(), boundProcess, { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = message {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_ConnectionFailureReason_ in
+      if let __unwrappedValue = failureReason {
+        return bridge.create_std__optional_ConnectionFailureReason_(__unwrappedValue)
       } else {
         return .init()
       }
@@ -107,5 +113,10 @@ public extension ConnectionOutcome {
         return nil
       }
     }()
+  }
+  
+  @inline(__always)
+  var failureReason: ConnectionFailureReason? {
+    return (bridge.has_value_std__optional_ConnectionFailureReason_(self.__failureReason) ? bridge.get_std__optional_ConnectionFailureReason_(self.__failureReason) : nil)
   }
 }

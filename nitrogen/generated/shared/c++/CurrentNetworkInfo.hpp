@@ -71,10 +71,13 @@ namespace margelo::nitro::munimwifi {
     std::optional<bool> hiddenSsid     SWIFT_PRIVATE;
     std::optional<std::string> apMldMacAddress     SWIFT_PRIVATE;
     std::optional<std::vector<MloLink>> mloLinks     SWIFT_PRIVATE;
+    std::optional<double> apMloLinkId     SWIFT_PRIVATE;
+    std::optional<std::string> passpointFqdn     SWIFT_PRIVATE;
+    std::optional<std::string> passpointProviderName     SWIFT_PRIVATE;
 
   public:
     CurrentNetworkInfo() = default;
-    explicit CurrentNetworkInfo(std::string ssid, std::string bssid, WifiSecurityType securityType, std::optional<std::string> ipAddress, std::optional<std::vector<std::string>> ipv6Addresses, std::optional<std::string> subnetMask, std::optional<double> subnetPrefixLength, std::optional<std::string> gateway, std::optional<std::vector<std::string>> dnsServers, std::optional<double> rssi, std::optional<double> linkSpeedMbps, std::optional<double> txLinkSpeedMbps, std::optional<double> rxLinkSpeedMbps, std::optional<double> maxTxLinkSpeedMbps, std::optional<double> maxRxLinkSpeedMbps, std::optional<double> frequency, std::optional<double> channel, std::optional<double> bandGhz, std::optional<WifiStandard> wifiStandard, std::optional<bool> hiddenSsid, std::optional<std::string> apMldMacAddress, std::optional<std::vector<MloLink>> mloLinks): ssid(ssid), bssid(bssid), securityType(securityType), ipAddress(ipAddress), ipv6Addresses(ipv6Addresses), subnetMask(subnetMask), subnetPrefixLength(subnetPrefixLength), gateway(gateway), dnsServers(dnsServers), rssi(rssi), linkSpeedMbps(linkSpeedMbps), txLinkSpeedMbps(txLinkSpeedMbps), rxLinkSpeedMbps(rxLinkSpeedMbps), maxTxLinkSpeedMbps(maxTxLinkSpeedMbps), maxRxLinkSpeedMbps(maxRxLinkSpeedMbps), frequency(frequency), channel(channel), bandGhz(bandGhz), wifiStandard(wifiStandard), hiddenSsid(hiddenSsid), apMldMacAddress(apMldMacAddress), mloLinks(mloLinks) {}
+    explicit CurrentNetworkInfo(std::string ssid, std::string bssid, WifiSecurityType securityType, std::optional<std::string> ipAddress, std::optional<std::vector<std::string>> ipv6Addresses, std::optional<std::string> subnetMask, std::optional<double> subnetPrefixLength, std::optional<std::string> gateway, std::optional<std::vector<std::string>> dnsServers, std::optional<double> rssi, std::optional<double> linkSpeedMbps, std::optional<double> txLinkSpeedMbps, std::optional<double> rxLinkSpeedMbps, std::optional<double> maxTxLinkSpeedMbps, std::optional<double> maxRxLinkSpeedMbps, std::optional<double> frequency, std::optional<double> channel, std::optional<double> bandGhz, std::optional<WifiStandard> wifiStandard, std::optional<bool> hiddenSsid, std::optional<std::string> apMldMacAddress, std::optional<std::vector<MloLink>> mloLinks, std::optional<double> apMloLinkId, std::optional<std::string> passpointFqdn, std::optional<std::string> passpointProviderName): ssid(ssid), bssid(bssid), securityType(securityType), ipAddress(ipAddress), ipv6Addresses(ipv6Addresses), subnetMask(subnetMask), subnetPrefixLength(subnetPrefixLength), gateway(gateway), dnsServers(dnsServers), rssi(rssi), linkSpeedMbps(linkSpeedMbps), txLinkSpeedMbps(txLinkSpeedMbps), rxLinkSpeedMbps(rxLinkSpeedMbps), maxTxLinkSpeedMbps(maxTxLinkSpeedMbps), maxRxLinkSpeedMbps(maxRxLinkSpeedMbps), frequency(frequency), channel(channel), bandGhz(bandGhz), wifiStandard(wifiStandard), hiddenSsid(hiddenSsid), apMldMacAddress(apMldMacAddress), mloLinks(mloLinks), apMloLinkId(apMloLinkId), passpointFqdn(passpointFqdn), passpointProviderName(passpointProviderName) {}
 
   public:
     friend bool operator==(const CurrentNetworkInfo& lhs, const CurrentNetworkInfo& rhs) = default;
@@ -111,7 +114,10 @@ namespace margelo::nitro {
         JSIConverter<std::optional<margelo::nitro::munimwifi::WifiStandard>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "wifiStandard"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "hiddenSsid"))),
         JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "apMldMacAddress"))),
-        JSIConverter<std::optional<std::vector<margelo::nitro::munimwifi::MloLink>>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "mloLinks")))
+        JSIConverter<std::optional<std::vector<margelo::nitro::munimwifi::MloLink>>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "mloLinks"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "apMloLinkId"))),
+        JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "passpointFqdn"))),
+        JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "passpointProviderName")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimwifi::CurrentNetworkInfo& arg) {
@@ -138,6 +144,9 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "hiddenSsid"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.hiddenSsid));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "apMldMacAddress"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.apMldMacAddress));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "mloLinks"), JSIConverter<std::optional<std::vector<margelo::nitro::munimwifi::MloLink>>>::toJSI(runtime, arg.mloLinks));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "apMloLinkId"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.apMloLinkId));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "passpointFqdn"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.passpointFqdn));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "passpointProviderName"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.passpointProviderName));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -170,6 +179,9 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "hiddenSsid")))) return false;
       if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "apMldMacAddress")))) return false;
       if (!JSIConverter<std::optional<std::vector<margelo::nitro::munimwifi::MloLink>>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "mloLinks")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "apMloLinkId")))) return false;
+      if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "passpointFqdn")))) return false;
+      if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "passpointProviderName")))) return false;
       return true;
     }
   };

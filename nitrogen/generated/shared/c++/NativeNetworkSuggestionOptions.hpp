@@ -56,10 +56,17 @@ namespace margelo::nitro::munimwifi {
     std::optional<bool> appInteractionRequired     SWIFT_PRIVATE;
     std::optional<EnterpriseCredentials> enterprise     SWIFT_PRIVATE;
     std::optional<PasspointConfig> passpoint     SWIFT_PRIVATE;
+    std::optional<double> priority     SWIFT_PRIVATE;
+    std::optional<double> priorityGroup     SWIFT_PRIVATE;
+    std::optional<bool> metered     SWIFT_PRIVATE;
+    std::optional<bool> autojoin     SWIFT_PRIVATE;
+    std::optional<bool> shareCredentialsWithUser     SWIFT_PRIVATE;
+    std::optional<bool> nonPersistentMac     SWIFT_PRIVATE;
+    std::optional<bool> wifi7Enabled     SWIFT_PRIVATE;
 
   public:
     NativeNetworkSuggestionOptions() = default;
-    explicit NativeNetworkSuggestionOptions(std::string ssid, WifiSecurityType securityType, std::optional<std::string> passphrase, std::optional<std::string> bssid, std::optional<bool> hidden, std::optional<bool> appInteractionRequired, std::optional<EnterpriseCredentials> enterprise, std::optional<PasspointConfig> passpoint): ssid(ssid), securityType(securityType), passphrase(passphrase), bssid(bssid), hidden(hidden), appInteractionRequired(appInteractionRequired), enterprise(enterprise), passpoint(passpoint) {}
+    explicit NativeNetworkSuggestionOptions(std::string ssid, WifiSecurityType securityType, std::optional<std::string> passphrase, std::optional<std::string> bssid, std::optional<bool> hidden, std::optional<bool> appInteractionRequired, std::optional<EnterpriseCredentials> enterprise, std::optional<PasspointConfig> passpoint, std::optional<double> priority, std::optional<double> priorityGroup, std::optional<bool> metered, std::optional<bool> autojoin, std::optional<bool> shareCredentialsWithUser, std::optional<bool> nonPersistentMac, std::optional<bool> wifi7Enabled): ssid(ssid), securityType(securityType), passphrase(passphrase), bssid(bssid), hidden(hidden), appInteractionRequired(appInteractionRequired), enterprise(enterprise), passpoint(passpoint), priority(priority), priorityGroup(priorityGroup), metered(metered), autojoin(autojoin), shareCredentialsWithUser(shareCredentialsWithUser), nonPersistentMac(nonPersistentMac), wifi7Enabled(wifi7Enabled) {}
 
   public:
     friend bool operator==(const NativeNetworkSuggestionOptions& lhs, const NativeNetworkSuggestionOptions& rhs) = default;
@@ -82,7 +89,14 @@ namespace margelo::nitro {
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "hidden"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "appInteractionRequired"))),
         JSIConverter<std::optional<margelo::nitro::munimwifi::EnterpriseCredentials>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "enterprise"))),
-        JSIConverter<std::optional<margelo::nitro::munimwifi::PasspointConfig>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "passpoint")))
+        JSIConverter<std::optional<margelo::nitro::munimwifi::PasspointConfig>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "passpoint"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "priority"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "priorityGroup"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "metered"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "autojoin"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "shareCredentialsWithUser"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "nonPersistentMac"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "wifi7Enabled")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimwifi::NativeNetworkSuggestionOptions& arg) {
@@ -95,6 +109,13 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "appInteractionRequired"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.appInteractionRequired));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "enterprise"), JSIConverter<std::optional<margelo::nitro::munimwifi::EnterpriseCredentials>>::toJSI(runtime, arg.enterprise));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "passpoint"), JSIConverter<std::optional<margelo::nitro::munimwifi::PasspointConfig>>::toJSI(runtime, arg.passpoint));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "priority"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.priority));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "priorityGroup"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.priorityGroup));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "metered"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.metered));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "autojoin"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.autojoin));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "shareCredentialsWithUser"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.shareCredentialsWithUser));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "nonPersistentMac"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.nonPersistentMac));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "wifi7Enabled"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.wifi7Enabled));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -113,6 +134,13 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "appInteractionRequired")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::munimwifi::EnterpriseCredentials>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "enterprise")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::munimwifi::PasspointConfig>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "passpoint")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "priority")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "priorityGroup")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "metered")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "autojoin")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "shareCredentialsWithUser")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "nonPersistentMac")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "wifi7Enabled")))) return false;
       return true;
     }
   };

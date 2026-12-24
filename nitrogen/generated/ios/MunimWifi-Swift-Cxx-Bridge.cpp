@@ -8,6 +8,8 @@
 #include "MunimWifi-Swift-Cxx-Bridge.hpp"
 
 // Include C++ implementation defined types
+#include "HybridMunimWifiAccessorySpecSwift.hpp"
+#include "HybridMunimWifiAwareSpecSwift.hpp"
 #include "HybridMunimWifiSpecSwift.hpp"
 #include "MunimWifi-Swift-Cxx-Umbrella.hpp"
 #include <NitroModules/NitroDefines.hpp>
@@ -142,6 +144,14 @@ namespace margelo::nitro::munimwifi::bridge::swift {
     };
   }
   
+  // pragma MARK: std::function<void(SuggestionApprovalStatus /* status */)>
+  Func_void_SuggestionApprovalStatus create_Func_void_SuggestionApprovalStatus(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = MunimWifi::Func_void_SuggestionApprovalStatus::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](SuggestionApprovalStatus status) mutable -> void {
+      swiftClosure.call(static_cast<int>(status));
+    };
+  }
+  
   // pragma MARK: std::function<void(const HotspotOutcome& /* result */)>
   Func_void_HotspotOutcome create_Func_void_HotspotOutcome(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = MunimWifi::Func_void_HotspotOutcome::fromUnsafe(swiftClosureWrapper);
@@ -162,6 +172,14 @@ namespace margelo::nitro::munimwifi::bridge::swift {
   Func_void_WifiCapabilityStatus create_Func_void_WifiCapabilityStatus(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = MunimWifi::Func_void_WifiCapabilityStatus::fromUnsafe(swiftClosureWrapper);
     return [swiftClosure = std::move(swiftClosure)](const WifiCapabilityStatus& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const WifiFeatures& /* result */)>
+  Func_void_WifiFeatures create_Func_void_WifiFeatures(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = MunimWifi::Func_void_WifiFeatures::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const WifiFeatures& result) mutable -> void {
       swiftClosure.call(result);
     };
   }
@@ -227,6 +245,102 @@ namespace margelo::nitro::munimwifi::bridge::swift {
     }
     #endif
     MunimWifi::HybridMunimWifiSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
+  // pragma MARK: std::function<void(const WifiAccessoryEvent& /* event */)>
+  Func_void_WifiAccessoryEvent create_Func_void_WifiAccessoryEvent(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = MunimWifi::Func_void_WifiAccessoryEvent::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const WifiAccessoryEvent& event) mutable -> void {
+      swiftClosure.call(event);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const WifiOperationOutcome& /* result */)>
+  Func_void_WifiOperationOutcome create_Func_void_WifiOperationOutcome(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = MunimWifi::Func_void_WifiOperationOutcome::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const WifiOperationOutcome& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const std::vector<WifiAccessory>& /* result */)>
+  Func_void_std__vector_WifiAccessory_ create_Func_void_std__vector_WifiAccessory_(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = MunimWifi::Func_void_std__vector_WifiAccessory_::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const std::vector<WifiAccessory>& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridMunimWifiAccessorySpec>
+  std::shared_ptr<HybridMunimWifiAccessorySpec> create_std__shared_ptr_HybridMunimWifiAccessorySpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    MunimWifi::HybridMunimWifiAccessorySpec_cxx swiftPart = MunimWifi::HybridMunimWifiAccessorySpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::munimwifi::HybridMunimWifiAccessorySpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridMunimWifiAccessorySpec_(std__shared_ptr_HybridMunimWifiAccessorySpec_ cppType) {
+    std::shared_ptr<margelo::nitro::munimwifi::HybridMunimWifiAccessorySpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::munimwifi::HybridMunimWifiAccessorySpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridMunimWifiAccessorySpec\" is not implemented in Swift!");
+    }
+    #endif
+    MunimWifi::HybridMunimWifiAccessorySpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
+  // pragma MARK: std::function<void(const WifiAwareStatus& /* result */)>
+  Func_void_WifiAwareStatus create_Func_void_WifiAwareStatus(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = MunimWifi::Func_void_WifiAwareStatus::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const WifiAwareStatus& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const WifiAwareEvent& /* event */)>
+  Func_void_WifiAwareEvent create_Func_void_WifiAwareEvent(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = MunimWifi::Func_void_WifiAwareEvent::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const WifiAwareEvent& event) mutable -> void {
+      swiftClosure.call(event);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const WifiAwareConnectionOutcome& /* result */)>
+  Func_void_WifiAwareConnectionOutcome create_Func_void_WifiAwareConnectionOutcome(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = MunimWifi::Func_void_WifiAwareConnectionOutcome::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const WifiAwareConnectionOutcome& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const std::variant<nitro::NullType, WifiAwareConnectionInfo>& /* result */)>
+  Func_void_std__variant_nitro__NullType__WifiAwareConnectionInfo_ create_Func_void_std__variant_nitro__NullType__WifiAwareConnectionInfo_(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = MunimWifi::Func_void_std__variant_nitro__NullType__WifiAwareConnectionInfo_::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const std::variant<nitro::NullType, WifiAwareConnectionInfo>& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const std::vector<WifiAwarePairedDevice>& /* result */)>
+  Func_void_std__vector_WifiAwarePairedDevice_ create_Func_void_std__vector_WifiAwarePairedDevice_(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = MunimWifi::Func_void_std__vector_WifiAwarePairedDevice_::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const std::vector<WifiAwarePairedDevice>& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridMunimWifiAwareSpec>
+  std::shared_ptr<HybridMunimWifiAwareSpec> create_std__shared_ptr_HybridMunimWifiAwareSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    MunimWifi::HybridMunimWifiAwareSpec_cxx swiftPart = MunimWifi::HybridMunimWifiAwareSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::munimwifi::HybridMunimWifiAwareSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridMunimWifiAwareSpec_(std__shared_ptr_HybridMunimWifiAwareSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::munimwifi::HybridMunimWifiAwareSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::munimwifi::HybridMunimWifiAwareSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridMunimWifiAwareSpec\" is not implemented in Swift!");
+    }
+    #endif
+    MunimWifi::HybridMunimWifiAwareSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
 

@@ -31,6 +31,32 @@ function upsertPermission(manifest, name, attributes = {}) {
   return entry
 }
 
+const SERVICE_NAME = /^_(?!-)(?=[A-Za-z0-9-]*[A-Za-z])[A-Za-z0-9-]{1,15}(?<!-)\._(?:tcp|udp)$/
+
+/**
+ * Normalizes `ios.wifiAware`: `['_name._tcp']` (both roles), or
+ * `{ publish: [...], subscribe: [...] }`. Returns null when not requested.
+ */
+function wifiAwareServices(option) {
+  if (!option) return null
+  const both = Array.isArray(option) ? option : []
+  const publish = new Set([...both, ...(option.publish || [])])
+  const subscribe = new Set([...both, ...(option.subscribe || [])])
+  if (publish.size === 0 && subscribe.size === 0) {
+    throw new Error('munim-wifi: ios.wifiAware must name at least one service')
+  }
+  for (const name of [...publish, ...subscribe]) {
+    // iOS terminates apps that declare an invalid name, so refuse it here.
+    if (!SERVICE_NAME.test(name)) {
+      throw new Error(
+        `munim-wifi: "${name}" is not a Wi-Fi Aware service name; use "_name._tcp" or "_name._udp" ` +
+          'with 1-15 letters, digits or hyphens'
+      )
+    }
+  }
+  return { publish, subscribe }
+}
+
 function withMunimWifi(config, props = {}) {
   const locationMessage = props.locationPermission || DEFAULT_LOCATION_MESSAGE
   const android = props.android || {}
@@ -45,6 +71,11 @@ function withMunimWifi(config, props = {}) {
   // probes. Set false to strip it (for example when only showPicker discovery
   // is used).
   const localNetworkPermission = android.localNetworkPermission !== false
+  const ios = props.ios || {}
+  // Both are opt-in. Wi-Fi Aware adds an entitlement, so the App ID needs the
+  // Wi-Fi Aware capability or signing fails.
+  const aware = wifiAwareServices(ios.wifiAware)
+  const accessorySetup = ios.accessorySetup === true
 
   config = withInfoPlist(config, (current) => {
     const plist = current.modResults
@@ -61,12 +92,33 @@ function withMunimWifi(config, props = {}) {
       services.add(String(type).replace(/\.$/, ''))
     }
     plist.NSBonjourServices = Array.from(services)
+    if (aware) {
+      const declared = { ...plist.WiFiAwareServices }
+      for (const name of aware.publish) {
+        declared[name] = { ...declared[name], Publishable: {} }
+      }
+      for (const name of aware.subscribe) {
+        declared[name] = { ...declared[name], Subscribable: {} }
+      }
+      plist.WiFiAwareServices = declared
+    }
+    if (accessorySetup) {
+      plist.NSAccessorySetupKitSupports = Array.from(
+        new Set([...(plist.NSAccessorySetupKitSupports || []), 'WiFi'])
+      )
+    }
     return current
   })
 
   config = withEntitlementsPlist(config, (current) => {
     current.modResults['com.apple.developer.networking.wifi-info'] = true
     current.modResults['com.apple.developer.networking.HotspotConfiguration'] = true
+    if (aware) {
+      const roles = new Set(current.modResults['com.apple.developer.wifi-aware'] || [])
+      if (aware.publish.size > 0) roles.add('Publish')
+      if (aware.subscribe.size > 0) roles.add('Subscribe')
+      current.modResults['com.apple.developer.wifi-aware'] = Array.from(roles)
+    }
     return current
   })
 

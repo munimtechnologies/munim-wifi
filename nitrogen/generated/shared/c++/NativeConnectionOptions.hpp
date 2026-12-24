@@ -40,6 +40,7 @@ namespace margelo::nitro::munimwifi { struct PasspointConfig; }
 #include <optional>
 #include "EnterpriseCredentials.hpp"
 #include "PasspointConfig.hpp"
+#include <vector>
 
 namespace margelo::nitro::munimwifi {
 
@@ -57,10 +58,14 @@ namespace margelo::nitro::munimwifi {
     std::optional<bool> ssidPrefix     SWIFT_PRIVATE;
     std::optional<EnterpriseCredentials> enterprise     SWIFT_PRIVATE;
     std::optional<PasspointConfig> passpoint     SWIFT_PRIVATE;
+    std::optional<bool> hidden     SWIFT_PRIVATE;
+    std::optional<double> lifetimeDays     SWIFT_PRIVATE;
+    std::optional<double> bandGhz     SWIFT_PRIVATE;
+    std::optional<std::vector<double>> preferredFrequenciesMhz     SWIFT_PRIVATE;
 
   public:
     NativeConnectionOptions() = default;
-    explicit NativeConnectionOptions(std::string ssid, WifiSecurityType securityType, std::optional<std::string> passphrase, std::optional<std::string> bssid, std::optional<double> timeout, std::optional<bool> bindProcess, std::optional<bool> ssidPrefix, std::optional<EnterpriseCredentials> enterprise, std::optional<PasspointConfig> passpoint): ssid(ssid), securityType(securityType), passphrase(passphrase), bssid(bssid), timeout(timeout), bindProcess(bindProcess), ssidPrefix(ssidPrefix), enterprise(enterprise), passpoint(passpoint) {}
+    explicit NativeConnectionOptions(std::string ssid, WifiSecurityType securityType, std::optional<std::string> passphrase, std::optional<std::string> bssid, std::optional<double> timeout, std::optional<bool> bindProcess, std::optional<bool> ssidPrefix, std::optional<EnterpriseCredentials> enterprise, std::optional<PasspointConfig> passpoint, std::optional<bool> hidden, std::optional<double> lifetimeDays, std::optional<double> bandGhz, std::optional<std::vector<double>> preferredFrequenciesMhz): ssid(ssid), securityType(securityType), passphrase(passphrase), bssid(bssid), timeout(timeout), bindProcess(bindProcess), ssidPrefix(ssidPrefix), enterprise(enterprise), passpoint(passpoint), hidden(hidden), lifetimeDays(lifetimeDays), bandGhz(bandGhz), preferredFrequenciesMhz(preferredFrequenciesMhz) {}
 
   public:
     friend bool operator==(const NativeConnectionOptions& lhs, const NativeConnectionOptions& rhs) = default;
@@ -84,7 +89,11 @@ namespace margelo::nitro {
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bindProcess"))),
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "ssidPrefix"))),
         JSIConverter<std::optional<margelo::nitro::munimwifi::EnterpriseCredentials>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "enterprise"))),
-        JSIConverter<std::optional<margelo::nitro::munimwifi::PasspointConfig>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "passpoint")))
+        JSIConverter<std::optional<margelo::nitro::munimwifi::PasspointConfig>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "passpoint"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "hidden"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "lifetimeDays"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bandGhz"))),
+        JSIConverter<std::optional<std::vector<double>>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "preferredFrequenciesMhz")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimwifi::NativeConnectionOptions& arg) {
@@ -98,6 +107,10 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "ssidPrefix"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.ssidPrefix));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "enterprise"), JSIConverter<std::optional<margelo::nitro::munimwifi::EnterpriseCredentials>>::toJSI(runtime, arg.enterprise));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "passpoint"), JSIConverter<std::optional<margelo::nitro::munimwifi::PasspointConfig>>::toJSI(runtime, arg.passpoint));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "hidden"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.hidden));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "lifetimeDays"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.lifetimeDays));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "bandGhz"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.bandGhz));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "preferredFrequenciesMhz"), JSIConverter<std::optional<std::vector<double>>>::toJSI(runtime, arg.preferredFrequenciesMhz));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -117,6 +130,10 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "ssidPrefix")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::munimwifi::EnterpriseCredentials>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "enterprise")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::munimwifi::PasspointConfig>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "passpoint")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "hidden")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "lifetimeDays")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bandGhz")))) return false;
+      if (!JSIConverter<std::optional<std::vector<double>>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "preferredFrequenciesMhz")))) return false;
       return true;
     }
   };

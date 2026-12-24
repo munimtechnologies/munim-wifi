@@ -54,6 +54,9 @@ namespace margelo::nitro::munimwifi {
         case SuggestionStatus::FAILED:
           static const auto fieldFAILED = clazz->getStaticField<JSuggestionStatus>("FAILED");
           return clazz->getStaticFieldValue(fieldFAILED);
+        case SuggestionStatus::NOTFOUND:
+          static const auto fieldNOTFOUND = clazz->getStaticField<JSuggestionStatus>("NOTFOUND");
+          return clazz->getStaticFieldValue(fieldNOTFOUND);
         case SuggestionStatus::ADDED:
           static const auto fieldADDED = clazz->getStaticField<JSuggestionStatus>("ADDED");
           return clazz->getStaticFieldValue(fieldADDED);
@@ -63,9 +66,6 @@ namespace margelo::nitro::munimwifi {
         case SuggestionStatus::REMOVED:
           static const auto fieldREMOVED = clazz->getStaticField<JSuggestionStatus>("REMOVED");
           return clazz->getStaticFieldValue(fieldREMOVED);
-        case SuggestionStatus::NOTFOUND:
-          static const auto fieldNOTFOUND = clazz->getStaticField<JSuggestionStatus>("NOTFOUND");
-          return clazz->getStaticFieldValue(fieldNOTFOUND);
         case SuggestionStatus::INACTIVE:
           static const auto fieldINACTIVE = clazz->getStaticField<JSuggestionStatus>("INACTIVE");
           return clazz->getStaticFieldValue(fieldINACTIVE);

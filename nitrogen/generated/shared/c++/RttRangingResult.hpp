@@ -32,8 +32,8 @@
 namespace margelo::nitro::munimwifi { enum class RttResultStatus; }
 
 #include <string>
-#include "RttResultStatus.hpp"
 #include <optional>
+#include "RttResultStatus.hpp"
 
 namespace margelo::nitro::munimwifi {
 
@@ -43,6 +43,7 @@ namespace margelo::nitro::munimwifi {
   struct RttRangingResult final {
   public:
     std::string bssid     SWIFT_PRIVATE;
+    std::optional<std::string> peerId     SWIFT_PRIVATE;
     RttResultStatus status     SWIFT_PRIVATE;
     std::optional<double> distanceMeters     SWIFT_PRIVATE;
     std::optional<double> distanceStdDevMeters     SWIFT_PRIVATE;
@@ -51,10 +52,13 @@ namespace margelo::nitro::munimwifi {
     std::optional<double> successfulMeasurements     SWIFT_PRIVATE;
     bool oneSided     SWIFT_PRIVATE;
     double timestamp     SWIFT_PRIVATE;
+    std::optional<double> measurementFrequencyMhz     SWIFT_PRIVATE;
+    std::optional<double> measurementBandwidthMhz     SWIFT_PRIVATE;
+    std::optional<bool> ntb     SWIFT_PRIVATE;
 
   public:
     RttRangingResult() = default;
-    explicit RttRangingResult(std::string bssid, RttResultStatus status, std::optional<double> distanceMeters, std::optional<double> distanceStdDevMeters, std::optional<double> rssi, std::optional<double> attemptedMeasurements, std::optional<double> successfulMeasurements, bool oneSided, double timestamp): bssid(bssid), status(status), distanceMeters(distanceMeters), distanceStdDevMeters(distanceStdDevMeters), rssi(rssi), attemptedMeasurements(attemptedMeasurements), successfulMeasurements(successfulMeasurements), oneSided(oneSided), timestamp(timestamp) {}
+    explicit RttRangingResult(std::string bssid, std::optional<std::string> peerId, RttResultStatus status, std::optional<double> distanceMeters, std::optional<double> distanceStdDevMeters, std::optional<double> rssi, std::optional<double> attemptedMeasurements, std::optional<double> successfulMeasurements, bool oneSided, double timestamp, std::optional<double> measurementFrequencyMhz, std::optional<double> measurementBandwidthMhz, std::optional<bool> ntb): bssid(bssid), peerId(peerId), status(status), distanceMeters(distanceMeters), distanceStdDevMeters(distanceStdDevMeters), rssi(rssi), attemptedMeasurements(attemptedMeasurements), successfulMeasurements(successfulMeasurements), oneSided(oneSided), timestamp(timestamp), measurementFrequencyMhz(measurementFrequencyMhz), measurementBandwidthMhz(measurementBandwidthMhz), ntb(ntb) {}
 
   public:
     friend bool operator==(const RttRangingResult& lhs, const RttRangingResult& rhs) = default;
@@ -71,6 +75,7 @@ namespace margelo::nitro {
       jsi::Object obj = arg.asObject(runtime);
       return margelo::nitro::munimwifi::RttRangingResult(
         JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bssid"))),
+        JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "peerId"))),
         JSIConverter<margelo::nitro::munimwifi::RttResultStatus>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "status"))),
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "distanceMeters"))),
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "distanceStdDevMeters"))),
@@ -78,12 +83,16 @@ namespace margelo::nitro {
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "attemptedMeasurements"))),
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "successfulMeasurements"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "oneSided"))),
-        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "timestamp")))
+        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "timestamp"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "measurementFrequencyMhz"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "measurementBandwidthMhz"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "ntb")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::munimwifi::RttRangingResult& arg) {
       jsi::Object obj(runtime);
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "bssid"), JSIConverter<std::string>::toJSI(runtime, arg.bssid));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "peerId"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.peerId));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "status"), JSIConverter<margelo::nitro::munimwifi::RttResultStatus>::toJSI(runtime, arg.status));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "distanceMeters"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.distanceMeters));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "distanceStdDevMeters"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.distanceStdDevMeters));
@@ -92,6 +101,9 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "successfulMeasurements"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.successfulMeasurements));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "oneSided"), JSIConverter<bool>::toJSI(runtime, arg.oneSided));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "timestamp"), JSIConverter<double>::toJSI(runtime, arg.timestamp));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "measurementFrequencyMhz"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.measurementFrequencyMhz));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "measurementBandwidthMhz"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.measurementBandwidthMhz));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "ntb"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.ntb));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -103,6 +115,7 @@ namespace margelo::nitro {
         return false;
       }
       if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "bssid")))) return false;
+      if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "peerId")))) return false;
       if (!JSIConverter<margelo::nitro::munimwifi::RttResultStatus>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "status")))) return false;
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "distanceMeters")))) return false;
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "distanceStdDevMeters")))) return false;
@@ -111,6 +124,9 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "successfulMeasurements")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "oneSided")))) return false;
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "timestamp")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "measurementFrequencyMhz")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "measurementBandwidthMhz")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "ntb")))) return false;
       return true;
     }
   };

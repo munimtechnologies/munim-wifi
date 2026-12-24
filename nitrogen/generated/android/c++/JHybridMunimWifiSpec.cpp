@@ -31,6 +31,8 @@ namespace margelo::nitro::munimwifi { struct ConnectionOutcome; }
 namespace margelo::nitro::munimwifi { enum class ConnectionStatus; }
 // Forward declaration of `ConnectionMode` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class ConnectionMode; }
+// Forward declaration of `ConnectionFailureReason` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class ConnectionFailureReason; }
 // Forward declaration of `SuggestionOutcome` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct SuggestionOutcome; }
 // Forward declaration of `SuggestionStatus` to properly resolve imports.
@@ -47,6 +49,10 @@ namespace margelo::nitro::munimwifi { struct WifiCapabilityStatus; }
 namespace margelo::nitro::munimwifi { enum class CapabilityAvailability; }
 // Forward declaration of `PermissionState` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class PermissionState; }
+// Forward declaration of `WifiFeatures` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct WifiFeatures; }
+// Forward declaration of `MultiInternetMode` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class MultiInternetMode; }
 // Forward declaration of `ScanThrottleStatus` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct ScanThrottleStatus; }
 // Forward declaration of `RttRangingOutcome` to properly resolve imports.
@@ -63,6 +69,8 @@ namespace margelo::nitro::munimwifi { struct NetworkDiagnostics; }
 namespace margelo::nitro::munimwifi { enum class NetworkState; }
 // Forward declaration of `NetworkLinkProperties` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct NetworkLinkProperties; }
+// Forward declaration of `NetworkTransport` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class NetworkTransport; }
 // Forward declaration of `ScanOptions` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct ScanOptions; }
 // Forward declaration of `ScanResultInfo` to properly resolve imports.
@@ -77,6 +85,8 @@ namespace margelo::nitro::munimwifi { struct EnterpriseCredentials; }
 namespace margelo::nitro::munimwifi { enum class EapMethod; }
 // Forward declaration of `EapPhase2Method` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class EapPhase2Method; }
+// Forward declaration of `EapTlsVersion` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class EapTlsVersion; }
 // Forward declaration of `PasspointConfig` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct PasspointConfig; }
 // Forward declaration of `NativeNetworkSuggestionOptions` to properly resolve imports.
@@ -87,6 +97,12 @@ namespace margelo::nitro::munimwifi { struct SuggestionConnectionEvent; }
 namespace margelo::nitro::munimwifi { enum class SuggestionConnectionEventType; }
 // Forward declaration of `SuggestionFailureReason` to properly resolve imports.
 namespace margelo::nitro::munimwifi { enum class SuggestionFailureReason; }
+// Forward declaration of `SuggestionApprovalStatus` to properly resolve imports.
+namespace margelo::nitro::munimwifi { enum class SuggestionApprovalStatus; }
+// Forward declaration of `MultiInternetOptions` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct MultiInternetOptions; }
+// Forward declaration of `HotspotOptions` to properly resolve imports.
+namespace margelo::nitro::munimwifi { struct HotspotOptions; }
 // Forward declaration of `RttRangingOptions` to properly resolve imports.
 namespace margelo::nitro::munimwifi { struct RttRangingOptions; }
 // Forward declaration of `ReachabilityOptions` to properly resolve imports.
@@ -140,6 +156,8 @@ namespace margelo::nitro::munimwifi { struct ServiceTxtEntry; }
 #include "JConnectionStatus.hpp"
 #include "ConnectionMode.hpp"
 #include "JConnectionMode.hpp"
+#include "ConnectionFailureReason.hpp"
+#include "JConnectionFailureReason.hpp"
 #include "SuggestionOutcome.hpp"
 #include "JSuggestionOutcome.hpp"
 #include "SuggestionStatus.hpp"
@@ -157,6 +175,10 @@ namespace margelo::nitro::munimwifi { struct ServiceTxtEntry; }
 #include "JCapabilityAvailability.hpp"
 #include "PermissionState.hpp"
 #include "JPermissionState.hpp"
+#include "WifiFeatures.hpp"
+#include "JWifiFeatures.hpp"
+#include "MultiInternetMode.hpp"
+#include "JMultiInternetMode.hpp"
 #include "ScanThrottleStatus.hpp"
 #include "JScanThrottleStatus.hpp"
 #include "RttRangingOutcome.hpp"
@@ -173,6 +195,8 @@ namespace margelo::nitro::munimwifi { struct ServiceTxtEntry; }
 #include "JNetworkState.hpp"
 #include "NetworkLinkProperties.hpp"
 #include "JNetworkLinkProperties.hpp"
+#include "NetworkTransport.hpp"
+#include "JNetworkTransport.hpp"
 #include "ScanOptions.hpp"
 #include "JScanOptions.hpp"
 #include "ScanResultInfo.hpp"
@@ -191,6 +215,8 @@ namespace margelo::nitro::munimwifi { struct ServiceTxtEntry; }
 #include "JEapMethod.hpp"
 #include "EapPhase2Method.hpp"
 #include "JEapPhase2Method.hpp"
+#include "EapTlsVersion.hpp"
+#include "JEapTlsVersion.hpp"
 #include "PasspointConfig.hpp"
 #include "JPasspointConfig.hpp"
 #include "NativeNetworkSuggestionOptions.hpp"
@@ -202,6 +228,13 @@ namespace margelo::nitro::munimwifi { struct ServiceTxtEntry; }
 #include "JSuggestionConnectionEventType.hpp"
 #include "SuggestionFailureReason.hpp"
 #include "JSuggestionFailureReason.hpp"
+#include "SuggestionApprovalStatus.hpp"
+#include "JFunc_void_SuggestionApprovalStatus.hpp"
+#include "JSuggestionApprovalStatus.hpp"
+#include "MultiInternetOptions.hpp"
+#include "JMultiInternetOptions.hpp"
+#include "HotspotOptions.hpp"
+#include "JHotspotOptions.hpp"
 #include "RttRangingOptions.hpp"
 #include "JRttRangingOptions.hpp"
 #include "ReachabilityOptions.hpp"
@@ -600,9 +633,66 @@ namespace margelo::nitro::munimwifi {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("stopSuggestionConnectionListener");
     method(_javaPart);
   }
+  bool JHybridMunimWifiSpec::startSuggestionApprovalListener(const std::function<void(SuggestionApprovalStatus /* status */)>& onStatus) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jboolean(jni::alias_ref<JFunc_void_SuggestionApprovalStatus::javaobject> /* onStatus */)>("startSuggestionApprovalListener_cxx");
+    auto __result = method(_javaPart, JFunc_void_SuggestionApprovalStatus_cxx::fromCpp(onStatus));
+    return static_cast<bool>(__result);
+  }
+  void JHybridMunimWifiSpec::stopSuggestionApprovalListener() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("stopSuggestionApprovalListener");
+    method(_javaPart);
+  }
+  std::shared_ptr<Promise<ConnectionOutcome>> JHybridMunimWifiSpec::requestMultiInternetNetwork(const MultiInternetOptions& options) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JMultiInternetOptions> /* options */)>("requestMultiInternetNetwork");
+    auto __result = method(_javaPart, JMultiInternetOptions::fromCpp(options));
+    return [&]() {
+      auto __promise = Promise<ConnectionOutcome>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JConnectionOutcome>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<ConnectionOutcome>> JHybridMunimWifiSpec::provisionWithEasyConnect(const std::string& uri) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* uri */)>("provisionWithEasyConnect");
+    auto __result = method(_javaPart, jni::make_jstring(uri));
+    return [&]() {
+      auto __promise = Promise<ConnectionOutcome>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JConnectionOutcome>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
   std::shared_ptr<Promise<HotspotOutcome>> JHybridMunimWifiSpec::startLocalOnlyHotspot() {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("startLocalOnlyHotspot");
     auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<HotspotOutcome>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JHotspotOutcome>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<HotspotOutcome>> JHybridMunimWifiSpec::startConfiguredHotspot(const HotspotOptions& options) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JHotspotOptions> /* options */)>("startConfiguredHotspot");
+    auto __result = method(_javaPart, JHotspotOptions::fromCpp(options));
     return [&]() {
       auto __promise = Promise<HotspotOutcome>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
@@ -687,6 +777,22 @@ namespace margelo::nitro::munimwifi {
       auto __promise = Promise<WifiCapabilityStatus>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
         auto __result = jni::static_ref_cast<JWifiCapabilityStatus>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<WifiFeatures>> JHybridMunimWifiSpec::getWifiFeatures() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("getWifiFeatures");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<WifiFeatures>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JWifiFeatures>(__boxedResult);
         __promise->resolve(__result->toCpp());
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {

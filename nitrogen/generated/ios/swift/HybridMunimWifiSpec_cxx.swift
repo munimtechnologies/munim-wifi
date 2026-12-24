@@ -612,9 +612,94 @@ open class HybridMunimWifiSpec_cxx {
   }
   
   @inline(__always)
+  public final func startSuggestionApprovalListener(onStatus: bridge.Func_void_SuggestionApprovalStatus) -> bridge.Result_bool_ {
+    do {
+      let __result = try self.__implementation.startSuggestionApprovalListener(onStatus: { () -> (SuggestionApprovalStatus) -> Void in
+        let __wrappedFunction = bridge.wrap_Func_void_SuggestionApprovalStatus(onStatus)
+        return { (__status: SuggestionApprovalStatus) -> Void in
+          __wrappedFunction.call(__status.rawValue)
+        }
+      }())
+      let __resultCpp = __result
+      return bridge.create_Result_bool_(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_bool_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func stopSuggestionApprovalListener() -> bridge.Result_void_ {
+    do {
+      try self.__implementation.stopSuggestionApprovalListener()
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func requestMultiInternetNetwork(options: MultiInternetOptions) -> bridge.Result_std__shared_ptr_Promise_ConnectionOutcome___ {
+    do {
+      let __result = try self.__implementation.requestMultiInternetNetwork(options: options)
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_ConnectionOutcome__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_ConnectionOutcome__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_ConnectionOutcome__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_ConnectionOutcome___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_ConnectionOutcome___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func provisionWithEasyConnect(uri: std.string) -> bridge.Result_std__shared_ptr_Promise_ConnectionOutcome___ {
+    do {
+      let __result = try self.__implementation.provisionWithEasyConnect(uri: String(uri))
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_ConnectionOutcome__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_ConnectionOutcome__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_ConnectionOutcome__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_ConnectionOutcome___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_ConnectionOutcome___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
   public final func startLocalOnlyHotspot() -> bridge.Result_std__shared_ptr_Promise_HotspotOutcome___ {
     do {
       let __result = try self.__implementation.startLocalOnlyHotspot()
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_HotspotOutcome__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_HotspotOutcome__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_HotspotOutcome__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_HotspotOutcome___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_HotspotOutcome___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func startConfiguredHotspot(options: HotspotOptions) -> bridge.Result_std__shared_ptr_Promise_HotspotOutcome___ {
+    do {
+      let __result = try self.__implementation.startConfiguredHotspot(options: options)
       let __resultCpp = { () -> bridge.std__shared_ptr_Promise_HotspotOutcome__ in
         let __promise = bridge.create_std__shared_ptr_Promise_HotspotOutcome__()
         let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_HotspotOutcome__(__promise)
@@ -736,6 +821,25 @@ open class HybridMunimWifiSpec_cxx {
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_std__shared_ptr_Promise_WifiCapabilityStatus___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func getWifiFeatures() -> bridge.Result_std__shared_ptr_Promise_WifiFeatures___ {
+    do {
+      let __result = try self.__implementation.getWifiFeatures()
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_WifiFeatures__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_WifiFeatures__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_WifiFeatures__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_WifiFeatures___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_WifiFeatures___(__exceptionPtr)
     }
   }
   

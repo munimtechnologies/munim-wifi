@@ -83,7 +83,16 @@ data class CurrentNetworkInfo(
   val apMldMacAddress: String?,
   @DoNotStrip
   @Keep
-  val mloLinks: Array<MloLink>?
+  val mloLinks: Array<MloLink>?,
+  @DoNotStrip
+  @Keep
+  val apMloLinkId: Double?,
+  @DoNotStrip
+  @Keep
+  val passpointFqdn: String?,
+  @DoNotStrip
+  @Keep
+  val passpointProviderName: String?
 ) {
   /* primary constructor */
 
@@ -112,6 +121,9 @@ data class CurrentNetworkInfo(
       && Objects.deepEquals(this.hiddenSsid, other.hiddenSsid)
       && Objects.deepEquals(this.apMldMacAddress, other.apMldMacAddress)
       && Objects.deepEquals(this.mloLinks, other.mloLinks)
+      && Objects.deepEquals(this.apMloLinkId, other.apMloLinkId)
+      && Objects.deepEquals(this.passpointFqdn, other.passpointFqdn)
+      && Objects.deepEquals(this.passpointProviderName, other.passpointProviderName)
   }
 
   override fun hashCode(): Int {
@@ -137,7 +149,10 @@ data class CurrentNetworkInfo(
       wifiStandard,
       hiddenSsid,
       apMldMacAddress,
-      mloLinks
+      mloLinks,
+      apMloLinkId,
+      passpointFqdn,
+      passpointProviderName
     ).contentDeepHashCode()
   }
 
@@ -149,8 +164,8 @@ data class CurrentNetworkInfo(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(ssid: String, bssid: String, securityType: WifiSecurityType, ipAddress: String?, ipv6Addresses: Array<String>?, subnetMask: String?, subnetPrefixLength: Double?, gateway: String?, dnsServers: Array<String>?, rssi: Double?, linkSpeedMbps: Double?, txLinkSpeedMbps: Double?, rxLinkSpeedMbps: Double?, maxTxLinkSpeedMbps: Double?, maxRxLinkSpeedMbps: Double?, frequency: Double?, channel: Double?, bandGhz: Double?, wifiStandard: WifiStandard?, hiddenSsid: Boolean?, apMldMacAddress: String?, mloLinks: Array<MloLink>?): CurrentNetworkInfo {
-      return CurrentNetworkInfo(ssid, bssid, securityType, ipAddress, ipv6Addresses, subnetMask, subnetPrefixLength, gateway, dnsServers, rssi, linkSpeedMbps, txLinkSpeedMbps, rxLinkSpeedMbps, maxTxLinkSpeedMbps, maxRxLinkSpeedMbps, frequency, channel, bandGhz, wifiStandard, hiddenSsid, apMldMacAddress, mloLinks)
+    private fun fromCpp(ssid: String, bssid: String, securityType: WifiSecurityType, ipAddress: String?, ipv6Addresses: Array<String>?, subnetMask: String?, subnetPrefixLength: Double?, gateway: String?, dnsServers: Array<String>?, rssi: Double?, linkSpeedMbps: Double?, txLinkSpeedMbps: Double?, rxLinkSpeedMbps: Double?, maxTxLinkSpeedMbps: Double?, maxRxLinkSpeedMbps: Double?, frequency: Double?, channel: Double?, bandGhz: Double?, wifiStandard: WifiStandard?, hiddenSsid: Boolean?, apMldMacAddress: String?, mloLinks: Array<MloLink>?, apMloLinkId: Double?, passpointFqdn: String?, passpointProviderName: String?): CurrentNetworkInfo {
+      return CurrentNetworkInfo(ssid, bssid, securityType, ipAddress, ipv6Addresses, subnetMask, subnetPrefixLength, gateway, dnsServers, rssi, linkSpeedMbps, txLinkSpeedMbps, rxLinkSpeedMbps, maxTxLinkSpeedMbps, maxRxLinkSpeedMbps, frequency, channel, bandGhz, wifiStandard, hiddenSsid, apMldMacAddress, mloLinks, apMloLinkId, passpointFqdn, passpointProviderName)
     }
   }
 }
