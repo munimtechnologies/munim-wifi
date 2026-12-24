@@ -1,3 +1,24 @@
+## [0.8.0](https://github.com/munimtechnologies/munim-wifi/compare/v0.7.1...v0.8.0) (2026-12-24)
+
+### ✨ Features
+
+* **android:** Wi-Fi Direct peers, groups, DNS-SD services and events ([8c1f1f3](https://github.com/munimtechnologies/munim-wifi/commit/8c1f1f38715dfe1554645d336d5ef3e1119e8e43))
+* **ios:** Wi-Fi accessories through AccessorySetupKit on iOS 18+ ([847ce7a](https://github.com/munimtechnologies/munim-wifi/commit/847ce7a8c075536690539cafb318fd6db5ad0d04))
+* Wi-Fi Aware on Android 8+ and iOS 26+ ([d65e77d](https://github.com/munimtechnologies/munim-wifi/commit/d65e77d19cb3f25ed59ec8358819fa8f0c8e08f4))
+* Wi-Fi feature checks, hidden networks, hotspot configuration, multi-internet, Easy Connect and richer diagnostics ([491eb26](https://github.com/munimtechnologies/munim-wifi/commit/491eb265e7d4cbfd48aa7c2cfb007ff4aa054ef8))
+
+### 🐛 Bug Fixes
+
+* **android:** getCurrentNetwork no longer crashes on Android 13 while reading Wi-Fi 7 links ([45b8fc7](https://github.com/munimtechnologies/munim-wifi/commit/45b8fc740c124320a569def862842dfb20850fa6))
+
+### 📚 Documentation
+
+* Wi-Fi Aware, Wi-Fi Direct and accessories, with example screens and self-test checks ([984b365](https://github.com/munimtechnologies/munim-wifi/commit/984b3657635deaedeccf0d5785c81dc4d443e9dc))
+
+### 🛠️ Other changes
+
+* **deps:** Expo SDK 58.1.5, React Native 0.88.2, semantic-release 26.0.3; clear every open advisory ([94cd4af](https://github.com/munimtechnologies/munim-wifi/commit/94cd4af4be09ae93acdd5a73bf06882ac84fd65d))
+
 ## [0.7.1](https://github.com/munimtechnologies/munim-wifi/compare/v0.7.0...v0.7.1) (2026-11-17)
 
 ### 🛠️ Other changes
