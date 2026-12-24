@@ -1,4 +1,5 @@
 import type {
+  HotspotOptions,
   ReachabilityOptions,
   RttRangingOptions,
   ScanOptions,
@@ -63,6 +64,44 @@ export function validateTimeout(timeout: number | undefined): void {
   }
 }
 
+export function validateBandGhz(
+  bandGhz: number | undefined,
+  allowed: number[] = [2.4, 5, 6, 60]
+): void {
+  if (bandGhz !== undefined && !allowed.includes(bandGhz)) {
+    throw new RangeError(`bandGhz must be one of ${allowed.join(', ')}`)
+  }
+}
+
+export function validateHotspotOptions(options: HotspotOptions): void {
+  if (!options || typeof options !== 'object') {
+    throw new TypeError('Hotspot options must be an object')
+  }
+  const { ssid, passphrase, security, bandGhz, channel } = options
+  if (ssid !== undefined) validateSSID(ssid)
+  validateBandGhz(bandGhz)
+  if (channel !== undefined) {
+    if (bandGhz === undefined) throw new TypeError('channel needs a bandGhz')
+    if (!Number.isInteger(channel) || channel < 0 || channel > 233) {
+      throw new RangeError('channel must be an integer from 0 through 233')
+    }
+  }
+  if (security !== undefined && !['open', 'wpa2', 'wpa3'].includes(security)) {
+    throw new TypeError("Hotspot security must be 'open', 'wpa2' or 'wpa3'")
+  }
+  if (security !== undefined || passphrase !== undefined) {
+    validateSecurity(security ?? 'wpa2', passphrase)
+  }
+}
+
+export function validateEasyConnectUri(uri: string): void {
+  if (typeof uri !== 'string' || !/^DPP:.+;;$/i.test(uri)) {
+    throw new TypeError('An Easy Connect URI looks like "DPP:...;;"')
+  }
+}
+
+const TLS_VERSIONS = new Set(['tls10', 'tls11', 'tls12', 'tls13'])
+
 const EAP_METHODS = new Set([
   'peap',
   'ttls',
@@ -113,6 +152,9 @@ export function validateEnterpriseCredentials(
   }
   if (eap.phase2 !== undefined && !PHASE2_METHODS.has(eap.phase2)) {
     throw new TypeError(`Unknown EAP phase 2 method "${String(eap.phase2)}"`)
+  }
+  if (eap.tlsVersion !== undefined && !TLS_VERSIONS.has(eap.tlsVersion)) {
+    throw new TypeError(`Unknown TLS version "${String(eap.tlsVersion)}"`)
   }
   validateOptionalString(eap.identity, 'eap.identity')
   validateOptionalString(eap.anonymousIdentity, 'eap.anonymousIdentity')
@@ -288,6 +330,27 @@ export function validateNativeConnectionOptions(
   ) {
     throw new TypeError('ssidPrefix must be a boolean when provided')
   }
+  if (options.hidden !== undefined && typeof options.hidden !== 'boolean') {
+    throw new TypeError('hidden must be a boolean when provided')
+  }
+  if (
+    options.lifetimeDays !== undefined &&
+    (!Number.isInteger(options.lifetimeDays) ||
+      options.lifetimeDays < 1 ||
+      options.lifetimeDays > 365)
+  ) {
+    throw new RangeError('lifetimeDays must be an integer from 1 through 365')
+  }
+  validateBandGhz(options.bandGhz)
+  if (
+    options.preferredFrequenciesMhz !== undefined &&
+    (!Array.isArray(options.preferredFrequenciesMhz) ||
+      options.preferredFrequenciesMhz.some(
+        (frequency) => !Number.isInteger(frequency) || frequency <= 0
+      ))
+  ) {
+    throw new TypeError('preferredFrequenciesMhz must be an array of positive integers')
+  }
   if (options.ssidPrefix && options.securityType === 'passpoint') {
     throw new TypeError('ssidPrefix does not apply to Passpoint networks')
   }
@@ -304,6 +367,12 @@ export function validateSuggestionOptions(
     options.enterprise,
     options.passpoint
   )
+  for (const name of ['priority', 'priorityGroup'] as const) {
+    const value = options[name]
+    if (value !== undefined && (!Number.isInteger(value) || value < 0)) {
+      throw new RangeError(`${name} must be a non-negative integer`)
+    }
+  }
 }
 
 const SERVICE_TYPE_PATTERN = /^_[A-Za-z0-9](?:[A-Za-z0-9-]{0,13}[A-Za-z0-9])?\._(?:tcp|udp)\.?$/
@@ -396,5 +465,13 @@ export function validateRttRangingOptions(
       options.timeout > 30000)
   ) {
     throw new RangeError('Ranging timeout must be an integer from 1000 through 30000 ms')
+  }
+  if (
+    options.burstSize !== undefined &&
+    (!Number.isInteger(options.burstSize) ||
+      options.burstSize < 2 ||
+      options.burstSize > 31)
+  ) {
+    throw new RangeError('burstSize must be an integer from 2 through 31')
   }
 }

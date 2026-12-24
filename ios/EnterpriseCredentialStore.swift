@@ -73,6 +73,15 @@ enum EnterpriseCredentialStore {
       }
     }
 
+    if let version = credentials.tlsVersion {
+      switch version {
+      case .tls10: settings.preferredTLSVersion = ._1_0
+      case .tls11: settings.preferredTLSVersion = ._1_1
+      // iOS offers no way to ask for 1.3; it negotiates it on its own.
+      case .tls12, .tls13: settings.preferredTLSVersion = ._1_2
+      }
+    }
+
     var trustedNames = credentials.trustedServerNames ?? []
     if let domain = credentials.serverDomain, !domain.isEmpty, !trustedNames.contains(domain) {
       trustedNames.insert(domain, at: 0)

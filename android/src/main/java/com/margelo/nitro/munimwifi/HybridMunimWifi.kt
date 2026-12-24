@@ -1,6 +1,7 @@
 package com.margelo.nitro.munimwifi
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -12,6 +13,7 @@ import android.net.MacAddress
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.net.Uri
 import android.net.nsd.NsdManager
 import android.net.wifi.ScanResult
 import android.net.wifi.SoftApConfiguration
@@ -24,6 +26,7 @@ import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.net.wifi.WifiNetworkSpecifier
 import android.net.wifi.WifiNetworkSuggestion
+import android.net.wifi.WifiSsid
 import android.content.pm.PackageInfo
 import android.os.Build
 import android.os.Handler
@@ -33,6 +36,7 @@ import android.os.PatternMatcher
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
+import android.util.SparseIntArray
 import androidx.annotation.Keep
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
@@ -56,6 +60,7 @@ import com.margelo.nitro.munimwifi.WifiFingerprint
 import com.margelo.nitro.munimwifi.WifiNetwork
 import java.io.ByteArrayInputStream
 import java.io.IOException
+import java.lang.reflect.InvocationTargetException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.Inet4Address
@@ -75,8 +80,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 class HybridMunimWifi : HybridMunimWifiSpec() {
   private data class LocalNetworkLease(
     val id: String,
-    val ssid: String,
+    val ssid: String?,
     val callback: ConnectivityManager.NetworkCallback,
+    val mode: ConnectionMode = ConnectionMode.LOCALNETWORK,
     var network: Network? = null,
     var previousBoundNetwork: Network? = null,
     var boundProcess: Boolean = false,
@@ -132,6 +138,8 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
   private var suggestionPostConnectionReceiver: BroadcastReceiver? = null
   /** WifiManager.SuggestionConnectionStatusListener (API 30), typed Any for older class loading. */
   private var suggestionStatusListener: Any? = null
+  /** WifiManager.SuggestionUserApprovalStatusListener (API 31), typed Any for older class loading. */
+  private var suggestionApprovalListener: Any? = null
   @Volatile
   private var networkObserverEmit: ((NetworkDiagnostics) -> Unit)? = null
   private val observerLock = Any()
@@ -466,6 +474,17 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
         builder.setSsid(options.ssid)
       }
       options.bssid?.takeIf { it.isNotBlank() }?.let { builder.setBssid(MacAddress.fromString(it)) }
+      if (options.hidden == true) builder.setIsHiddenSsid(true)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        options.bandGhz?.let { builder.setBand(scanResultBand(it)) }
+      }
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        options.preferredFrequenciesMhz?.takeIf { it.isNotEmpty() }?.let { frequencies ->
+          // The platform rejects longer lists; the first entries are the caller's favorites.
+          val limit = wifiManager.maxNumberOfChannelsPerNetworkSpecifierRequest
+          builder.setPreferredChannelsFrequenciesMhz(frequencies.take(limit).map { it.toInt() }.toIntArray())
+        }
+      }
       when (options.securityType) {
         WifiSecurityType.OPEN -> Unit
         WifiSecurityType.OWE -> {
@@ -519,8 +538,15 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
       val bindProcess = options.bindProcess == true
       val settled = AtomicBoolean(false)
       lateinit var lease: LocalNetworkLease
+      val specifier = builder.build()
+      val failures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        LocalOnlyFailureApi34.listen(wifiManager, workerHandler, specifier)
+      } else {
+        null
+      }
       val callback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
+          failures?.stop()
           lease.network = network
           if (bindProcess) {
             lease.previousBoundNetwork = connectivityManager.boundNetworkForProcess
@@ -539,13 +565,16 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
 
         override fun onUnavailable() {
           localNetworkLeases.remove(leaseId)
-          if (settled.compareAndSet(false, true)) {
+          if (!settled.compareAndSet(false, true)) return
+          workerHandler.postDelayed({
+            val reason = failures?.stop()
             promise.resolve(localNetworkOutcome(
               ConnectionStatus.FAILED,
               ssid = options.ssid,
               message = "munim-wifi: the Wi-Fi network was unavailable or the request was denied",
+              failureReason = reason,
             ))
-          }
+          }, if (failures != null && failures.reason == null) FAILURE_REASON_GRACE_MS else 0L)
         }
 
         override fun onLost(network: Network) {
@@ -564,10 +593,16 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
       val request = NetworkRequest.Builder()
         .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
         .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-        .setNetworkSpecifier(builder.build())
+        .setNetworkSpecifier(specifier)
         .build()
-      val timeoutMs = normalizedConnectionTimeout(options.timeout)
-      connectivityManager.requestNetwork(request, callback, timeoutMs.toInt())
+      try {
+        val timeoutMs = normalizedConnectionTimeout(options.timeout)
+        connectivityManager.requestNetwork(request, callback, timeoutMs.toInt())
+      } catch (error: Throwable) {
+        localNetworkLeases.remove(leaseId)
+        failures?.stop()
+        throw error
+      }
     } catch (error: Throwable) {
       promise.reject(error)
     }
@@ -585,6 +620,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
         configurationId = null,
         boundProcess = false,
         message = "munim-wifi: network suggestions cannot match an SSID prefix; use requestLocalNetwork",
+        failureReason = null,
       )
     }
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
@@ -596,6 +632,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
         configurationId = null,
         boundProcess = false,
         message = "munim-wifi: network configuration requires Android 10+ network suggestions",
+        failureReason = null,
       )
     }
     val suggestion = try {
@@ -606,7 +643,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
         enterprise = options.enterprise,
         passpoint = options.passpoint,
         bssid = options.bssid,
-        hidden = null,
+        hidden = options.hidden,
         appInteractionRequired = null,
       )
     } catch (error: UnsupportedOperationException) {
@@ -618,6 +655,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
         configurationId = null,
         boundProcess = false,
         message = error.message,
+        failureReason = null,
       )
     }
     val status = wifiManager.addNetworkSuggestions(listOf(suggestion))
@@ -633,6 +671,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
         configurationId = options.ssid,
         boundProcess = false,
         message = "munim-wifi: configured through an Android network suggestion",
+        failureReason = null,
       )
     } else {
       ConnectionOutcome(
@@ -643,6 +682,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
         configurationId = null,
         boundProcess = false,
         message = suggestionStatusMessage(status),
+        failureReason = null,
       )
     }
   }
@@ -661,6 +701,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
         configurationId = null,
         boundProcess = false,
         message = "munim-wifi: the Wi-Fi settings panel requires Android 10+",
+        failureReason = null,
       )
     }
     val intent = buildUserSavedNetworkIntent(options)
@@ -674,6 +715,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
       configurationId = null,
       boundProcess = false,
       message = null,
+      failureReason = null,
     )
   }
 
@@ -691,12 +733,13 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
       }
       return@parallel ConnectionOutcome(
         status = ConnectionStatus.RELEASED,
-        mode = ConnectionMode.LOCALNETWORK,
+        mode = lease.mode,
         ssid = lease.ssid,
         leaseId = lease.id,
         configurationId = null,
         boundProcess = false,
         message = null,
+        failureReason = null,
       )
     }
     val suggestion = suggestions.remove(leaseOrConfigurationId)
@@ -710,6 +753,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
         configurationId = leaseOrConfigurationId,
         boundProcess = false,
         message = null,
+        failureReason = null,
       )
     }
     ConnectionOutcome(
@@ -720,6 +764,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
       configurationId = null,
       boundProcess = false,
       message = "munim-wifi: no lease or configuration matches \"$leaseOrConfigurationId\"",
+      failureReason = null,
     )
   }
 
@@ -753,6 +798,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
         bssid = options.bssid,
         hidden = options.hidden,
         appInteractionRequired = options.appInteractionRequired,
+        extras = options,
       )
     } catch (error: UnsupportedOperationException) {
       return@parallel SuggestionOutcome(
@@ -793,6 +839,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
         bssid = options.bssid,
         hidden = options.hidden,
         appInteractionRequired = options.appInteractionRequired,
+        extras = options,
       )
     } catch (error: UnsupportedOperationException) {
       return@parallel SuggestionOutcome(
@@ -932,6 +979,141 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
     suggestionStatusListener = null
   }
 
+  override fun startSuggestionApprovalListener(
+    onStatus: (status: SuggestionApprovalStatus) -> Unit,
+  ): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+    stopSuggestionApprovalListener()
+    val listener = WifiManager.SuggestionUserApprovalStatusListener { status ->
+      onStatus(when (status) {
+        WifiManager.STATUS_SUGGESTION_APPROVAL_PENDING -> SuggestionApprovalStatus.PENDING
+        WifiManager.STATUS_SUGGESTION_APPROVAL_APPROVED_BY_USER -> SuggestionApprovalStatus.APPROVEDBYUSER
+        WifiManager.STATUS_SUGGESTION_APPROVAL_REJECTED_BY_USER -> SuggestionApprovalStatus.REJECTEDBYUSER
+        WifiManager.STATUS_SUGGESTION_APPROVAL_APPROVED_BY_CARRIER_PRIVILEGE ->
+          SuggestionApprovalStatus.APPROVEDBYCARRIERPRIVILEGE
+        else -> SuggestionApprovalStatus.UNKNOWN
+      })
+    }
+    wifiManager.addSuggestionUserApprovalStatusListener({ command -> workerHandler.post(command) }, listener)
+    suggestionApprovalListener = listener
+    return true
+  }
+
+  override fun stopSuggestionApprovalListener() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      (suggestionApprovalListener as? WifiManager.SuggestionUserApprovalStatusListener)
+        ?.let(wifiManager::removeSuggestionUserApprovalStatusListener)
+    }
+    suggestionApprovalListener = null
+  }
+
+  private fun multiInternetOutcome(
+    status: ConnectionStatus,
+    leaseId: String? = null,
+    boundProcess: Boolean = false,
+    message: String? = null,
+  ) = localNetworkOutcome(
+    status,
+    leaseId = leaseId,
+    boundProcess = boundProcess,
+    message = message,
+    mode = ConnectionMode.MULTIINTERNET,
+  )
+
+  override fun requestMultiInternetNetwork(options: MultiInternetOptions): Promise<ConnectionOutcome> {
+    val promise = Promise<ConnectionOutcome>()
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+      !wifiManager.isStaConcurrencyForMultiInternetSupported
+    ) {
+      promise.resolve(multiInternetOutcome(
+        ConnectionStatus.UNSUPPORTED,
+        message = "munim-wifi: a second internet Wi-Fi network needs Android 13+ and a device with multi-internet concurrency",
+      ))
+      return promise
+    }
+    if (wifiManager.staConcurrencyForMultiInternetMode == WifiManager.WIFI_MULTI_INTERNET_MODE_DISABLED) {
+      promise.resolve(multiInternetOutcome(
+        ConnectionStatus.FAILED,
+        message = "munim-wifi: multi-internet Wi-Fi is turned off on this device",
+      ))
+      return promise
+    }
+    try {
+      val timeoutMs = normalizedConnectionTimeout(options.timeout)
+      val leaseId = UUID.randomUUID().toString()
+      val bindProcess = options.bindProcess == true
+      val settled = AtomicBoolean(false)
+      lateinit var lease: LocalNetworkLease
+      val callback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+          lease.network = network
+          if (bindProcess && !lease.boundProcess) {
+            lease.previousBoundNetwork = connectivityManager.boundNetworkForProcess
+            connectivityManager.bindProcessToNetwork(network)
+            lease.boundProcess = true
+          }
+          if (settled.compareAndSet(false, true)) {
+            promise.resolve(multiInternetOutcome(ConnectionStatus.CONNECTED, leaseId, bindProcess))
+          }
+        }
+
+        override fun onUnavailable() {
+          localNetworkLeases.remove(leaseId)
+          if (settled.compareAndSet(false, true)) {
+            promise.resolve(multiInternetOutcome(
+              ConnectionStatus.FAILED,
+              message = "munim-wifi: no saved or suggested network with internet access is in range on that band",
+            ))
+          }
+        }
+
+        override fun onLost(network: Network) {
+          if (!lease.boundProcess) return
+          connectivityManager.bindProcessToNetwork(lease.previousBoundNetwork)
+          lease.boundProcess = false
+        }
+      }
+      lease = LocalNetworkLease(leaseId, null, callback, ConnectionMode.MULTIINTERNET)
+      localNetworkLeases[leaseId] = lease
+      val request = NetworkRequest.Builder()
+        .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+        .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        .setNetworkSpecifier(WifiNetworkSpecifier.Builder().setBand(scanResultBand(options.bandGhz)).build())
+        .build()
+      try {
+        connectivityManager.requestNetwork(request, callback, workerHandler, timeoutMs.toInt())
+      } catch (error: Throwable) {
+        localNetworkLeases.remove(leaseId)
+        throw error
+      }
+    } catch (error: Throwable) {
+      promise.reject(error)
+    }
+    return promise
+  }
+
+  override fun provisionWithEasyConnect(uri: String): Promise<ConnectionOutcome> = Promise.parallel {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !wifiManager.isEasyConnectSupported) {
+      return@parallel localNetworkOutcome(
+        ConnectionStatus.UNSUPPORTED,
+        message = "munim-wifi: this device does not support Wi-Fi Easy Connect",
+        mode = ConnectionMode.EASYCONNECT,
+      )
+    }
+    val intent = Intent(Settings.ACTION_PROCESS_WIFI_EASY_CONNECT_URI, Uri.parse(uri))
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+      context.startActivity(intent)
+      localNetworkOutcome(ConnectionStatus.PRESENTED, mode = ConnectionMode.EASYCONNECT)
+    } catch (error: ActivityNotFoundException) {
+      localNetworkOutcome(
+        ConnectionStatus.UNSUPPORTED,
+        message = "munim-wifi: no Easy Connect screen on this device",
+        mode = ConnectionMode.EASYCONNECT,
+      )
+    }
+  }
+
   @RequiresApi(Build.VERSION_CODES.Q)
   private fun suggestionIdentifier(suggestion: WifiNetworkSuggestion): String? =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -940,34 +1122,60 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
       suggestions.entries.firstOrNull { it.value == suggestion }?.key
     }
 
-  override fun startLocalOnlyHotspot(): Promise<HotspotOutcome> {
-    val promise = Promise<HotspotOutcome>()
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-      promise.resolve(HotspotOutcome(
-        status = HotspotStatus.UNSUPPORTED,
-        reservationId = null,
-        ssid = null,
-        passphrase = null,
-        securityType = WifiSecurityType.UNKNOWN,
-        message = "munim-wifi: local-only hotspots require Android 8+",
-      ))
-      return promise
-    }
-    if (!hasWifiScanPermission()) {
-      promise.resolve(HotspotOutcome(
-        status = HotspotStatus.FAILED,
-        reservationId = null,
-        ssid = null,
-        passphrase = null,
-        securityType = WifiSecurityType.UNKNOWN,
-        message = "munim-wifi: the Nearby Wi-Fi Devices permission (Android 13+) or location (Android 12 and below) is required to start a hotspot",
-      ))
-      return promise
-    }
+  private fun hotspotFailure(
+    message: String,
+    status: HotspotStatus = HotspotStatus.FAILED,
+  ) = HotspotOutcome(
+    status = status,
+    reservationId = null,
+    ssid = null,
+    passphrase = null,
+    securityType = WifiSecurityType.UNKNOWN,
+    message = "munim-wifi: $message",
+  )
 
+  override fun startLocalOnlyHotspot(): Promise<HotspotOutcome> {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+      return Promise.resolved(
+        hotspotFailure("local-only hotspots require Android 8+", HotspotStatus.UNSUPPORTED)
+      )
+    }
+    return startHotspot { callback -> wifiManager.startLocalOnlyHotspot(callback, workerHandler) }
+  }
+
+  override fun startConfiguredHotspot(options: HotspotOptions): Promise<HotspotOutcome> {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) {
+      return Promise.resolved(
+        hotspotFailure("a custom hotspot configuration requires Android 16+", HotspotStatus.UNSUPPORTED)
+      )
+    }
+    val configuration = try {
+      HotspotConfigurationApi36.build(options)
+    } catch (error: UnsupportedOperationException) {
+      return Promise.resolved(hotspotFailure(error.message.orEmpty(), HotspotStatus.UNSUPPORTED))
+    } catch (error: RuntimeException) {
+      return Promise.resolved(hotspotFailure(error.message ?: "Android rejected the hotspot configuration"))
+    }
+    return startHotspot { callback ->
+      wifiManager.startLocalOnlyHotspotWithConfiguration(
+        configuration,
+        { command -> workerHandler.post(command) },
+        callback,
+      )
+    }
+  }
+
+  @RequiresApi(Build.VERSION_CODES.O)
+  private fun startHotspot(start: (WifiManager.LocalOnlyHotspotCallback) -> Unit): Promise<HotspotOutcome> {
+    if (!hasWifiScanPermission()) {
+      return Promise.resolved(hotspotFailure(
+        "the Nearby Wi-Fi Devices permission (Android 13+) or location (Android 12 and below) is required to start a hotspot"
+      ))
+    }
+    val promise = Promise<HotspotOutcome>()
     val settled = AtomicBoolean(false)
     try {
-      wifiManager.startLocalOnlyHotspot(object : WifiManager.LocalOnlyHotspotCallback() {
+      start(object : WifiManager.LocalOnlyHotspotCallback() {
         override fun onStarted(reservation: WifiManager.LocalOnlyHotspotReservation) {
           if (!settled.compareAndSet(false, true)) return
           val reservationId = UUID.randomUUID().toString()
@@ -977,26 +1185,12 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
 
         override fun onFailed(reason: Int) {
           if (!settled.compareAndSet(false, true)) return
-          promise.resolve(HotspotOutcome(
-            status = HotspotStatus.FAILED,
-            reservationId = null,
-            ssid = null,
-            passphrase = null,
-            securityType = WifiSecurityType.UNKNOWN,
-            message = "munim-wifi: the hotspot failed to start (reason $reason)",
-          ))
+          promise.resolve(hotspotFailure("the hotspot failed to start (reason $reason)"))
         }
-      }, workerHandler)
+      })
     } catch (error: Throwable) {
       if (settled.compareAndSet(false, true)) {
-        promise.resolve(HotspotOutcome(
-          status = HotspotStatus.FAILED,
-          reservationId = null,
-          ssid = null,
-          passphrase = null,
-          securityType = WifiSecurityType.UNKNOWN,
-          message = error.message ?: "munim-wifi: the hotspot failed to start",
-        ))
+        promise.resolve(hotspotFailure(error.message ?: "the hotspot failed to start"))
       }
     }
     return promise
@@ -1054,6 +1248,61 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
       },
       wifiInformationPermission = permissionState(hasPermission(Manifest.permission.ACCESS_WIFI_STATE)),
       localNetworkPermission = localNetworkPermissionState(),
+    )
+  }
+
+  override fun getWifiFeatures(): Promise<WifiFeatures> = Promise.parallel {
+    val wifi = wifiManager
+    val q = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+    val r = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+    val s = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val t = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    val u = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+    val v = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
+    val rtt = if (u) WifiRtt.characteristics(context) else null
+    WifiFeatures(
+      available = true,
+      supportedStandards = if (r) {
+        STANDARDS.filter { wifi.isWifiStandardSupported(it) }.map(::wifiStandard).toTypedArray()
+      } else {
+        emptyArray()
+      },
+      supportedBandsGhz = listOfNotNull(
+        // Every Android phone with Wi-Fi has 2.4 GHz; the query exists since Android 12.
+        2.4.takeIf { !s || wifi.is24GHzBandSupported },
+        5.0.takeIf { wifi.is5GHzBandSupported },
+        6.0.takeIf { r && wifi.is6GHzBandSupported },
+        60.0.takeIf { s && wifi.is60GHzBandSupported },
+      ).toDoubleArray(),
+      wpa3Personal = if (q) wifi.isWpa3SaeSupported else null,
+      wpa3PersonalH2e = if (s) wifi.isWpa3SaeH2eSupported else null,
+      wpa3Enterprise192Bit = if (q) wifi.isWpa3SuiteBSupported else null,
+      enhancedOpen = if (q) wifi.isEnhancedOpenSupported else null,
+      wep = if (v) wifi.isWepSupported else null,
+      wpaPersonal = if (v) wifi.isWpaPersonalSupported else null,
+      passpoint = context.packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI_PASSPOINT),
+      easyConnect = if (q) wifi.isEasyConnectSupported else null,
+      trustOnFirstUse = if (t) wifi.isTrustOnFirstUseSupported else null,
+      tls13 = if (u) wifi.isTlsV13Supported else null,
+      stationAndHotspot = if (r) wifi.isStaApConcurrencySupported else null,
+      localOnlyConcurrency = if (s) wifi.isStaConcurrencyForLocalOnlyConnectionsSupported else null,
+      multiInternet = if (t) {
+        when (wifi.staConcurrencyForMultiInternetMode) {
+          WifiManager.WIFI_MULTI_INTERNET_MODE_DBS_AP -> MultiInternetMode.DUALBANDSAMEAP
+          WifiManager.WIFI_MULTI_INTERNET_MODE_MULTI_AP -> MultiInternetMode.MULTIPLEAP
+          else -> MultiInternetMode.UNSUPPORTED
+        }
+      } else {
+        null
+      },
+      makeBeforeBreak = if (s) wifi.isMakeBeforeBreakWifiSwitchingSupported else null,
+      dualBandSimultaneous = if (u) wifi.isDualBandSimultaneousSupported else null,
+      tidToLinkMapping = if (u) wifi.isTidToLinkMappingNegotiationSupported else null,
+      deviceToDeviceWhenWifiOff = if (v) wifi.isD2dSupportedWhenInfraStaDisabled else null,
+      rttOneSided = rtt?.oneSided,
+      rttNtb = rtt?.ntbInitiator,
+      maxNetworkSuggestions = if (q) wifi.maxNumberOfNetworkSuggestionsPerApp.toDouble() else null,
+      maxFrequenciesPerRequest = if (u) wifi.maxNumberOfChannelsPerNetworkSpecifierRequest.toDouble() else null,
     )
   }
 
@@ -1118,6 +1367,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
         bssids = options?.bssids?.toList(),
         includeOneSided = options?.includeOneSided == true,
         timeoutMs = timeout.toLong(),
+        burstSize = options.burstSize?.toInt(),
         onDone = promise::resolve,
       )
     } catch (error: Throwable) {
@@ -1466,14 +1716,17 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
     leaseId: String? = null,
     boundProcess: Boolean = false,
     message: String? = null,
+    failureReason: ConnectionFailureReason? = null,
+    mode: ConnectionMode = ConnectionMode.LOCALNETWORK,
   ): ConnectionOutcome = ConnectionOutcome(
     status = status,
-    mode = ConnectionMode.LOCALNETWORK,
+    mode = mode,
     ssid = ssid,
     leaseId = leaseId,
     configurationId = null,
     boundProcess = boundProcess,
     message = message,
+    failureReason = failureReason,
   )
 
   private fun requirePassphrase(passphrase: String?): String {
@@ -1490,6 +1743,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
     bssid: String?,
     hidden: Boolean?,
     appInteractionRequired: Boolean?,
+    extras: NativeNetworkSuggestionOptions? = null,
   ): WifiNetworkSuggestion {
     val builder = WifiNetworkSuggestion.Builder()
     if (securityType == WifiSecurityType.PASSPOINT) {
@@ -1533,6 +1787,23 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
     }
     if (hidden == true) builder.setIsHiddenSsid(true)
     if (appInteractionRequired == true) builder.setIsAppInteractionRequired(true)
+    extras?.priority?.let { builder.setPriority(it.toInt()) }
+    extras?.metered?.let { builder.setIsMetered(it) }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      extras?.autojoin?.let { builder.setIsInitialAutojoinEnabled(it) }
+      extras?.shareCredentialsWithUser?.let { builder.setCredentialSharedWithUser(it) }
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      extras?.priorityGroup?.let { builder.setPriorityGroup(it.toInt()) }
+      extras?.nonPersistentMac?.let {
+        builder.setMacRandomizationSetting(
+          if (it) WifiNetworkSuggestion.RANDOMIZATION_NON_PERSISTENT else WifiNetworkSuggestion.RANDOMIZATION_PERSISTENT
+        )
+      }
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+      extras?.wifi7Enabled?.let { builder.setWifi7Enabled(it) }
+    }
     return builder.build()
   }
 
@@ -1564,6 +1835,16 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
     credentials.anonymousIdentity?.let { config.setAnonymousIdentity(it) }
     credentials.password?.let { config.setPassword(it) }
     credentials.serverDomain?.takeIf { it.isNotBlank() }?.let { config.setDomainSuffixMatch(it) }
+    credentials.tlsVersion?.let { version ->
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        config.setMinimumTlsVersion(when (version) {
+          EapTlsVersion.TLS10 -> WifiEnterpriseConfig.TLS_V1_0
+          EapTlsVersion.TLS11 -> WifiEnterpriseConfig.TLS_V1_1
+          EapTlsVersion.TLS12 -> WifiEnterpriseConfig.TLS_V1_2
+          EapTlsVersion.TLS13 -> WifiEnterpriseConfig.TLS_V1_3
+        })
+      }
+    }
     credentials.caCertificates?.takeIf { it.isNotEmpty() }?.let { encoded ->
       config.setCaCertificates(encoded.map(::parseCertificate).toTypedArray())
     }
@@ -1692,7 +1973,7 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
           enterprise = options.enterprise,
           passpoint = options.passpoint,
           bssid = options.bssid,
-          hidden = null,
+          hidden = options.hidden,
           appInteractionRequired = null,
         )
         return Intent(Settings.ACTION_WIFI_ADD_NETWORKS).putParcelableArrayListExtra(
@@ -1796,8 +2077,24 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
         null
       },
       linkProperties = linkProperties?.let(::toNetworkLinkProperties),
+      transports = capabilities?.let(::transportsOf),
+      signalStrength = if (capabilities != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        capabilities.signalStrength.takeIf { it != NetworkCapabilities.SIGNAL_STRENGTH_UNSPECIFIED }?.toDouble()
+      } else {
+        null
+      },
+      downstreamBandwidthKbps = capabilities?.linkDownstreamBandwidthKbps?.takeIf { it > 0 }?.toDouble(),
+      upstreamBandwidthKbps = capabilities?.linkUpstreamBandwidthKbps?.takeIf { it > 0 }?.toDouble(),
+      bandwidthConstrained = if (capabilities != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+        !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_BANDWIDTH_CONSTRAINED)
+      } else {
+        null
+      },
     )
   }
+
+  private fun transportsOf(capabilities: NetworkCapabilities): Array<NetworkTransport> =
+    TRANSPORTS.filter { capabilities.hasTransport(it.second) }.map { it.first }.toTypedArray()
 
   private fun toNetworkLinkProperties(linkProperties: LinkProperties): NetworkLinkProperties =
     NetworkLinkProperties(
@@ -2209,13 +2506,12 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
     else -> WifiStandard.UNKNOWN
   }
 
-  private fun channelWidthMhz(width: Int): Double? = when (width) {
-    ScanResult.CHANNEL_WIDTH_20MHZ -> 20.0
-    ScanResult.CHANNEL_WIDTH_40MHZ -> 40.0
-    ScanResult.CHANNEL_WIDTH_80MHZ -> 80.0
-    ScanResult.CHANNEL_WIDTH_160MHZ, ScanResult.CHANNEL_WIDTH_80MHZ_PLUS_MHZ -> 160.0
-    CHANNEL_WIDTH_320MHZ -> 320.0
-    else -> null
+  @RequiresApi(Build.VERSION_CODES.S)
+  private fun scanResultBand(bandGhz: Double): Int = when {
+    bandGhz < 3 -> ScanResult.WIFI_BAND_24_GHZ
+    bandGhz < 6 -> ScanResult.WIFI_BAND_5_GHZ
+    bandGhz < 10 -> ScanResult.WIFI_BAND_6_GHZ
+    else -> ScanResult.WIFI_BAND_60_GHZ
   }
 
   private fun frequencyToBandGhz(frequency: Int): Double? = when {
@@ -2402,6 +2698,13 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
       } else {
         null
       },
+      apMloLinkId = if (wifi7) info.apMloLinkId.takeIf { it >= 0 }?.toDouble() else null,
+      passpointFqdn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) info.passpointFqdn else null,
+      passpointProviderName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        info.passpointProviderFriendlyName
+      } else {
+        null
+      },
     )
   }
 
@@ -2466,6 +2769,22 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
   private fun quote(value: String): String = "\"${value.replace("\"", "\\\"")}\""
 
   private companion object {
+    /** NetworkCapabilities.TRANSPORT_*; unknown ones are simply never set on older devices. */
+    val TRANSPORTS = listOf(
+      NetworkTransport.CELLULAR to 0,
+      NetworkTransport.WIFI to 1,
+      NetworkTransport.BLUETOOTH to 2,
+      NetworkTransport.ETHERNET to 3,
+      NetworkTransport.VPN to 4,
+      NetworkTransport.WIFIAWARE to 5,
+      NetworkTransport.USB to 8,
+      NetworkTransport.THREAD to 9,
+      NetworkTransport.SATELLITE to 10,
+    )
+    /** ScanResult.WIFI_STANDARD_*: legacy, 11n, 11ac, 11ax, 11ad and 11be. */
+    val STANDARDS = listOf(1, 4, 5, 6, 7, 8)
+    /** How long a failed request waits for the reason, which arrives separately. */
+    const val FAILURE_REASON_GRACE_MS = 250L
     /** Manifest.permission.ACCESS_LOCAL_NETWORK (API 37). */
     const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
     /** Build.VERSION_CODES.CINNAMON_BUN (Android 17). */
@@ -2491,8 +2810,6 @@ class HybridMunimWifi : HybridMunimWifiSpec() {
     const val INVALID_RSSI = -127
     /** ScanResult.WIFI_STANDARD_11BE (API 33). */
     const val WIFI_STANDARD_11BE = 8
-    /** ScanResult.CHANNEL_WIDTH_320MHZ (API 33). */
-    const val CHANNEL_WIDTH_320MHZ = 5
     /** WifiScanner.WIFI_BAND_* values MloLink.getBand() reports. */
     const val MLO_BAND_24_GHZ = 1
     const val MLO_BAND_5_GHZ = 2
@@ -2517,6 +2834,103 @@ private object WifiStateListenerApi36 {
       wifiManager.removeWifiStateChangedListener(listener as WifiManager.WifiStateChangedListener)
     } catch (_: Throwable) {
       // Already removed.
+    }
+  }
+}
+
+/** Android 14 reasons for failed local-only requests, isolated so older ART never loads the type. */
+@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+private class LocalOnlyFailureApi34 private constructor(private val wifiManager: WifiManager) {
+  @Volatile var reason: ConnectionFailureReason? = null
+    private set
+  private var listener: WifiManager.LocalOnlyConnectionFailureListener? = null
+
+  /** Stops listening and returns the reason seen so far. */
+  fun stop(): ConnectionFailureReason? {
+    listener?.let {
+      try {
+        wifiManager.removeLocalOnlyConnectionFailureListener(it)
+      } catch (_: RuntimeException) {
+        // Already removed.
+      }
+    }
+    listener = null
+    return reason
+  }
+
+  companion object {
+    fun listen(
+      wifiManager: WifiManager,
+      handler: Handler,
+      specifier: WifiNetworkSpecifier,
+    ): LocalOnlyFailureApi34 {
+      val failures = LocalOnlyFailureApi34(wifiManager)
+      val listener = WifiManager.LocalOnlyConnectionFailureListener { failed, code ->
+        if (failed != specifier) return@LocalOnlyConnectionFailureListener
+        failures.reason = when (code) {
+          WifiManager.STATUS_LOCAL_ONLY_CONNECTION_FAILURE_ASSOCIATION -> ConnectionFailureReason.ASSOCIATION
+          WifiManager.STATUS_LOCAL_ONLY_CONNECTION_FAILURE_AUTHENTICATION -> ConnectionFailureReason.AUTHENTICATION
+          WifiManager.STATUS_LOCAL_ONLY_CONNECTION_FAILURE_IP_PROVISIONING -> ConnectionFailureReason.IPPROVISIONING
+          WifiManager.STATUS_LOCAL_ONLY_CONNECTION_FAILURE_NOT_FOUND -> ConnectionFailureReason.NOTFOUND
+          WifiManager.STATUS_LOCAL_ONLY_CONNECTION_FAILURE_NO_RESPONSE -> ConnectionFailureReason.NORESPONSE
+          WifiManager.STATUS_LOCAL_ONLY_CONNECTION_FAILURE_USER_REJECT -> ConnectionFailureReason.USERREJECTED
+          else -> ConnectionFailureReason.UNKNOWN
+        }
+      }
+      try {
+        wifiManager.addLocalOnlyConnectionFailureListener({ command -> handler.post(command) }, listener)
+        failures.listener = listener
+      } catch (_: RuntimeException) {
+        // Reasons need more access than the request itself; go without.
+      }
+      return failures
+    }
+  }
+}
+
+/** Android 16 SoftApConfiguration.Builder; the SSID and passphrase setters came with 36.1. */
+@RequiresApi(Build.VERSION_CODES.BAKLAVA)
+private object HotspotConfigurationApi36 {
+  fun build(options: HotspotOptions): SoftApConfiguration {
+    val builder = SoftApConfiguration.Builder()
+    options.bandGhz?.let { bandGhz ->
+      val band = when {
+        bandGhz < 3 -> SoftApConfiguration.BAND_2GHZ
+        bandGhz < 6 -> SoftApConfiguration.BAND_5GHZ
+        bandGhz < 10 -> SoftApConfiguration.BAND_6GHZ
+        else -> SoftApConfiguration.BAND_60GHZ
+      }
+      builder.setChannels(SparseIntArray(1).apply { put(band, options.channel?.toInt() ?: 0) })
+    }
+    if (options.ssid != null || options.passphrase != null || options.security != null) {
+      if (!WifiSupport.isAtLeast(WifiSupport.API_36_1)) {
+        throw UnsupportedOperationException("choosing the hotspot name or passphrase requires Android 16 QPR2 (API 36.1)")
+      }
+      setCredentials(builder, options)
+    }
+    return builder.build()
+  }
+
+  /** Called by name so apps on compile SDK 36.0 still build. */
+  private fun setCredentials(builder: SoftApConfiguration.Builder, options: HotspotOptions) {
+    try {
+      options.ssid?.let { ssid ->
+        builder.javaClass.getMethod("setWifiSsid", WifiSsid::class.java)
+          .invoke(builder, WifiSsid.fromBytes(ssid.toByteArray(Charsets.UTF_8)))
+      }
+      val security = when (options.security) {
+        WifiSecurityType.OPEN -> SoftApConfiguration.SECURITY_TYPE_OPEN
+        WifiSecurityType.WPA3 -> SoftApConfiguration.SECURITY_TYPE_WPA3_SAE
+        WifiSecurityType.WPA2 -> SoftApConfiguration.SECURITY_TYPE_WPA2_PSK
+        null -> if (options.passphrase != null) SoftApConfiguration.SECURITY_TYPE_WPA2_PSK else return
+        else -> throw UnsupportedOperationException("a hotspot can be open, wpa2 or wpa3")
+      }
+      builder.javaClass.getMethod("setPassphrase", String::class.java, Int::class.javaPrimitiveType)
+        .invoke(builder, options.passphrase, security)
+    } catch (error: InvocationTargetException) {
+      throw error.targetException
+    } catch (error: NoSuchMethodException) {
+      throw UnsupportedOperationException("this device cannot set the hotspot name or passphrase")
     }
   }
 }

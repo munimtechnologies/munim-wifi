@@ -1,5 +1,8 @@
 import {
   utf8ByteLength,
+  validateBandGhz,
+  validateEasyConnectUri,
+  validateHotspotOptions,
   validateBSSID,
   validateNativeConnectionOptions,
   validateReachabilityOptions,
@@ -471,5 +474,61 @@ describe('validateRttRangingOptions', () => {
     expect(() => validateRttRangingOptions({ timeout: 999 })).toThrow(RangeError)
     expect(() => validateRttRangingOptions({ timeout: 30001 })).toThrow(RangeError)
     expect(() => validateRttRangingOptions({ timeout: 1500.5 })).toThrow(RangeError)
+  })
+})
+
+describe('connection and suggestion extras', () => {
+  const connection = { ssid: 'Lab', securityType: 'open' as const }
+
+  it('accepts hidden, lifetime, band and frequencies', () => {
+    expect(() =>
+      validateNativeConnectionOptions({
+        ...connection,
+        hidden: true,
+        lifetimeDays: 30,
+        bandGhz: 5,
+        preferredFrequenciesMhz: [5180, 5240],
+      })
+    ).not.toThrow()
+  })
+
+  it('rejects values the platforms refuse', () => {
+    expect(() => validateNativeConnectionOptions({ ...connection, lifetimeDays: 366 })).toThrow(RangeError)
+    expect(() => validateNativeConnectionOptions({ ...connection, bandGhz: 3 })).toThrow(RangeError)
+    expect(() =>
+      validateNativeConnectionOptions({ ...connection, preferredFrequenciesMhz: [0] })
+    ).toThrow(TypeError)
+    expect(() => validateSuggestionOptions({ ...connection, priority: -1 })).toThrow(RangeError)
+    expect(() => validateRttRangingOptions({ burstSize: 1 })).toThrow(RangeError)
+  })
+})
+
+describe('validateHotspotOptions', () => {
+  it('accepts a named hotspot on a channel', () => {
+    expect(() =>
+      validateHotspotOptions({ ssid: 'Rig', passphrase: 'correct horse', bandGhz: 5, channel: 36 })
+    ).not.toThrow()
+    expect(() => validateHotspotOptions({ security: 'open' })).not.toThrow()
+  })
+
+  it('rejects incomplete or impossible settings', () => {
+    expect(() => validateHotspotOptions({ channel: 6 })).toThrow(TypeError)
+    expect(() => validateHotspotOptions({ security: 'wpa3' })).toThrow(RangeError)
+    expect(() => validateHotspotOptions({ security: 'enterprise' })).toThrow(TypeError)
+    expect(() => validateHotspotOptions({ passphrase: 'short' })).toThrow(RangeError)
+  })
+})
+
+describe('validateEasyConnectUri', () => {
+  it('accepts DPP URIs only', () => {
+    expect(() => validateEasyConnectUri('DPP:K:MDkwEwYHKoZIzj0;;')).not.toThrow()
+    expect(() => validateEasyConnectUri('https://example.com')).toThrow(TypeError)
+  })
+})
+
+describe('validateBandGhz', () => {
+  it('limits the bands', () => {
+    expect(() => validateBandGhz(6)).not.toThrow()
+    expect(() => validateBandGhz(60, [2.4, 5, 6])).toThrow(RangeError)
   })
 })
